@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>두란노몰 월간 매출 리포트 V6.1</title>
+<title>두란노몰 월간 매출 리포트 V6.2</title>
 <style>
 :root{--ink:#203a3a;--muted:#71817f;--teal:#267d76;--teal-dark:#195f59;--teal-soft:#eaf5ef;--warm:#ad7552;--warm-soft:#f7eee5;--paper:#faf9f6;--line:#e5e9e3;--white:#fff;--danger:#a74635}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;letter-spacing:-.3px}button,input,select,textarea{font:inherit}button,a,input,select,textarea{outline-offset:4px}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.42}a{color:inherit}h1,h2,h3,h4,p{margin:0}h1{font-size:32px;line-height:1.35;letter-spacing:-1px}h2{font-size:22px;letter-spacing:-.7px}h3{font-size:18px}h4{font-size:20px}.num{font-variant-numeric:tabular-nums}.shell{max-width:1320px;margin:auto;padding:0 32px}
@@ -33,6 +33,23 @@ main{padding-top:26px!important;padding-bottom:28px!important}.panel{background:
 
 /* V6: work bar, storage settings, PDF buttons */
 [hidden]{display:none!important}
+.plan-toolbar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}.plan-toolbar .field{width:150px}.plan-toolbar .saved-field{width:200px}
+.plan-meta{margin-left:auto;font-size:12px;color:var(--muted)}
+.plan-id-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.plan-table td{vertical-align:top}.plan-table .product-name{display:block}
+.plan-period{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.plan-icon{font-weight:800;font-size:15px}.plan-icon.goods{color:#a2523f}
+.plan-rows{display:grid;gap:14px;margin-bottom:14px}
+.plan-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;display:grid;gap:10px}
+.plan-card label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.plan-card input,.plan-card select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+.plan-card textarea.notes-input{min-height:76px}
+.plan-card-top{display:grid;grid-template-columns:110px 1fr 170px auto;gap:10px;align-items:end}
+.plan-card .plan-del{height:40px}
+#plan-page .up{color:var(--teal)}#plan-page .down{color:#b0603a}
+@media(max-width:760px){.plan-id-grid,.plan-upload-grid{grid-template-columns:1fr}.plan-card-top{grid-template-columns:1fr 1fr}}
+
 .id-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.id-input.goods{border-color:#eadbd0}.id-input.goods:focus{border-color:#a2523f}
 @media(max-width:600px){.id-pair{grid-template-columns:1fr}}
 .product-name{white-space:nowrap!important;overflow:hidden;word-break:normal!important}
@@ -73,9 +90,9 @@ main{padding-top:26px!important;padding-bottom:28px!important}.panel{background:
 </head>
 <body>
 <header class="site-header"><div class="shell">
-  <div class="topline"><div class="brand-mark">D</div><div class="brand">DURANNO MALL<small>두란노몰 월간 리포트</small></div><span class="conn-badge" id="connBadge">저장소 미연결</span><span class="version">VERSION 6.1</span></div>
+  <div class="topline"><div class="brand-mark">D</div><div class="brand">DURANNO MALL<small>두란노몰 월간 리포트</small></div><span class="conn-badge" id="connBadge">저장소 미연결</span><span class="version">VERSION 6.2</span></div>
   <div class="hero"><div><div class="eyebrow">MONTHLY SALES REPORT</div><h1>이번 달의 실적,<br>두 해의 베스트셀러를 한눈에.</h1><p>매출 자료를 올리고 목표를 입력한 뒤 저장하면, 팀원 누구나 같은 리포트를 다시 열 수 있습니다.</p></div><div class="hero-note"><strong>Word와 PDF로</strong>연도별 순위와 선택한 이벤트를<br>Word 또는 PDF 보고서로 내려받으세요.</div></div>
-  <nav class="nav-links page-tabs" aria-label="보고서 페이지"><button type="button" class="tab-link active" data-page="analysis">① 매출 · 이벤트 분석</button><button type="button" class="tab-link" data-page="meeting">② 회의자료 · 광고</button><button type="button" class="tab-link" data-page="monthly">③ 연도별 월별매출</button></nav>
+  <nav class="nav-links page-tabs" aria-label="보고서 페이지"><button type="button" class="tab-link active" data-page="analysis">① 매출 · 이벤트 분석</button><button type="button" class="tab-link" data-page="meeting">② 회의자료 · 광고</button><button type="button" class="tab-link" data-page="monthly">③ 연도별 월별매출</button><button type="button" class="tab-link" data-page="plan">④ 이벤트 기획 분석</button></nav>
 </div></header>
 <div class="workbar"><div class="shell workbar-inner">
   <div class="field"><label class="field-label" for="year">보고 연도</label><input type="number" id="year" min="2000" max="2100" step="1"></div>
@@ -136,7 +153,34 @@ main{padding-top:26px!important;padding-bottom:28px!important}.panel{background:
  <div class="month-toolbar"><label>요약 기준 연도 <select id="monthlyYear"></select></label><label>새 연도 추가 <input id="newMonthlyYear" type="number" min="2020" max="2100" placeholder="예: 2028"></label><button class="button light" type="button" id="addMonthlyYear">연도 추가</button><label class="button light image-upload">월별매출 불러오기 (엑셀·JSON)<input type="file" id="monthlyFile" accept=".xlsx,.json,application/json"></label><button class="button" id="monthlyWord" type="button">월별매출 Word ↓</button><button class="button pdf" id="monthlyPdf" type="button">월별매출 PDF ↓</button></div>
  <p id="monthlyStatus" class="status"></p><div id="monthlyAnnualCards" class="metric-cards"></div><div id="monthlyTable" class="monthly-years"></div><div id="monthlyComparison"></div><p class="input-help">파란색 입력란은 직접 수정할 수 있습니다. 합계·구성비·달성률은 자동 계산됩니다. 빈 월(—)과 0원은 구분해 표시합니다. 수정한 값은 위쪽 저장 버튼을 눌러야 저장소에 반영됩니다.</p>
 </section></div>
-<footer class="page-footer"><span>DURANNO MALL / MONTHLY REPORT V6.1</span><span>엑셀은 브라우저 안에서만 읽습니다. 저장 버튼을 누를 때만 설정한 저장소(비공개 GitHub 저장소 또는 이 브라우저)에 기록됩니다.</span></footer>
+<div id="plan-page" class="page-view">
+<section class="panel">
+ <div class="section-head"><div><div class="section-title"><span class="step">07</span><h2>이벤트 기획 분석</h2></div><p class="section-desc">기획할 달을 고르면 1년 전 같은 달과 그 전년 같은 달의 이벤트를 도서·용품 따로 비교합니다. 2개월 앞서 기획하는 흐름에 맞춰 기본값은 두 달 뒤입니다.</p></div><span class="period-badge" id="planPeriodBadge"></span></div>
+ <div class="plan-toolbar" data-nodirty><div class="field"><label class="field-label" for="planYear">기획 대상 연도</label><input type="number" id="planYear" min="2001" max="2100" step="1"></div><div class="field"><label class="field-label" for="planMonth">기획 대상 월</label><select id="planMonth"></select></div><div class="field saved-field"><label class="field-label" for="planSaved">저장된 기획 열기</label><select id="planSaved"><option value="">불러오는 중…</option></select></div><span class="plan-meta" id="planMeta"></span></div>
+</section>
+<section class="panel">
+ <div class="section-head"><div><div class="section-title"><span class="step">08</span><h2>이벤트 실적 전년 동월 비교</h2></div><p class="section-desc">연도마다 진행한 이벤트 ID를 도서·용품 칸에 따로 등록하고, 두 달의 이벤트 엑셀을 각각 올리세요. 도서 ID는 도서 시트에서만, 용품 ID는 용품 시트에서만 찾습니다.</p></div><span class="pill">도서 / 용품 구분</span></div>
+ <div class="plan-id-grid"><div><label class="field-label" for="planIds-도서-cur" id="planIdsLabel-도서-cur"></label><textarea class="id-input" id="planIds-도서-cur" placeholder="4자리 ID를 쉼표, 공백, 줄바꿈으로 구분"></textarea></div><div><label class="field-label" for="planIds-도서-prev" id="planIdsLabel-도서-prev"></label><textarea class="id-input" id="planIds-도서-prev" placeholder="4자리 ID를 쉼표, 공백, 줄바꿈으로 구분"></textarea></div><div><label class="field-label" for="planIds-용품-cur" id="planIdsLabel-용품-cur"></label><textarea class="id-input goods" id="planIds-용품-cur" placeholder="4자리 ID를 쉼표, 공백, 줄바꿈으로 구분"></textarea></div><div><label class="field-label" for="planIds-용품-prev" id="planIdsLabel-용품-prev"></label><textarea class="id-input goods" id="planIds-용품-prev" placeholder="4자리 ID를 쉼표, 공백, 줄바꿈으로 구분"></textarea></div></div>
+ <div class="plan-upload-grid"><div><div class="field-label" id="planFileTitle-cur"></div><label class="upload-box" id="planDrop-cur"><span class="upload-symbol" aria-hidden="true">↥</span><span class="upload-copy"><strong>이벤트 엑셀 선택</strong><small id="planFileLabel-cur"></small></span><input class="file-input" type="file" id="planFile-cur" accept=".xlsx" data-nodirty></label></div><div><div class="field-label" id="planFileTitle-prev"></div><label class="upload-box" id="planDrop-prev"><span class="upload-symbol" aria-hidden="true">↥</span><span class="upload-copy"><strong>이벤트 엑셀 선택</strong><small id="planFileLabel-prev"></small></span><input class="file-input" type="file" id="planFile-prev" accept=".xlsx" data-nodirty></label></div></div>
+ <div class="event-actions"><button class="button light" id="planApply" type="button">ID 등록 / 적용</button></div>
+ <div class="quality" id="planQuality" role="status"></div>
+ <div id="planCompare"></div>
+ <p class="input-help">금액은 그 달에 이벤트 상품 묶음이 팔린 금액입니다. 같은 상품이 여러 이벤트에 들어 있을 수 있어 합계는 참고용입니다. 이벤트명·기간은 파일을 뽑은 시점 기준입니다.</p>
+</section>
+<section class="panel">
+ <div class="section-head"><div><div class="section-title"><span class="step">09</span><h2 id="planTitle"></h2></div><p class="section-desc">비교 결과를 보고 이번 기획을 적어 두세요. 매출목표는 비워 두어도 됩니다.</p></div><span class="pill">이벤트명 / 내용 / 목표 / 기대효과</span></div>
+ <div id="planRows" class="plan-rows"></div>
+ <button class="button light" id="planAddRow" type="button">+ 이벤트 기획 추가</button>
+</section>
+<section class="panel">
+ <div class="section-head"><div><div class="section-title"><span class="step">10</span><h2 id="planBestTitle"></h2></div><p class="section-desc">1번 탭과 같은 기준으로 자사몰·쿠팡·기독용품 TOP 10을 두 해 나란히 봅니다. 두 연도 자료가 든 상품매출 엑셀 1개, 또는 연도별 파일을 함께 선택하세요.</p></div><span class="pill">.xlsx 지원</span></div>
+ <label class="upload-box"><span class="upload-symbol" aria-hidden="true">↥</span><span class="upload-copy"><strong>상품매출 엑셀 선택</strong><small>같은 달 두 연도 자료</small></span><input class="file-input" type="file" id="planSales" accept=".xlsx" multiple data-nodirty></label>
+ <p class="status" id="planBestStatus" role="status"></p>
+ <div id="planBest"></div>
+</section>
+<div class="download-bar"><div class="download-copy"><strong>이벤트 기획 자료 내려받기</strong><small>전년 동월 비교 · 이벤트 기획 · 베스트 TOP 10을 한 문서로 만듭니다.</small></div><div class="download-buttons"><button class="button" id="planWord" type="button">이벤트 기획 Word ↓</button><button class="button pdf" id="planPdf" type="button">이벤트 기획 PDF ↓</button></div></div>
+</div>
+<footer class="page-footer"><span>DURANNO MALL / MONTHLY REPORT V6.2</span><span>엑셀은 브라우저 안에서만 읽습니다. 저장 버튼을 누를 때만 설정한 저장소(비공개 GitHub 저장소 또는 이 브라우저)에 기록됩니다.</span></footer>
 </main><div class="toast" id="toast" role="status" hidden></div>
 
 <dialog class="settings" id="settings">
@@ -505,6 +549,35 @@ root.DurannoFit = Object.freeze({fitAll, fitElement, fitText, MARK});
     return out;
   }
 
+  function packageDoc(body, meeting = null) {
+    const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}` +
+      '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/>' +
+      '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' +
+      '<w:pgMar w:top="760" w:right="900" w:bottom="760" w:left="900" w:header="300" w:footer="320"/>' +
+      '</w:sectPr></w:body></w:document>';
+    const styles = `<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="${W}">` +
+      '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="270" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/><w:rPr><w:b/><w:sz w:val="46"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="34"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="25"/></w:rPr></w:style></w:styles>';
+    const footer = `<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="${W}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/><w:color w:val="697A79"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">두란노몰  </w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:rPr><w:color w:val="697A79"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`;
+    const types = '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
+    const relationships = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdDocument" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    const documentRelationships = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
+    const media={};let mediaRels='';
+    if(meeting)for(let i=0;i<(meeting.images||[]).length;i++){
+      const item=meeting.images[i];if(!item.dataUrl)continue;
+      const parts=item.dataUrl.split(',');const bytes=Uint8Array.from(atob(parts[1]||''),c=>c.charCodeAt(0));
+      media['word/media/meeting'+(i+1)+'.png']=bytes;
+      mediaRels+=`<Relationship Id="rIdMeetingImage${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/meeting${i+1}.png"/>`;
+    }
+    const rels=documentRelationships.replace('</Relationships>',mediaRels+'</Relationships>');
+    return zip({'[Content_Types].xml': types, '_rels/.rels': relationships, 'word/document.xml': document,
+      'word/styles.xml': styles, 'word/footer1.xml': footer, 'word/_rels/document.xml.rels': rels,...media});
+  }
+
   function build(report, selectedEvents = [], onlyEvents = false, meeting = null) {
     if (!report || !Number.isInteger(Number(report.year)) || !Number.isInteger(Number(report.month))) throw new Error('보고 기간을 확인하세요.');
     const events = Array.isArray(selectedEvents) ? selectedEvents : [];
@@ -544,32 +617,59 @@ root.DurannoFit = Object.freeze({fitAll, fitElement, fitText, MARK});
       }
     }
     if(meeting)body += meetingContent(meeting,onlyEvents);
-    const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-      `<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}` +
-      '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/>' +
-      '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' +
-      '<w:pgMar w:top="760" w:right="900" w:bottom="760" w:left="900" w:header="300" w:footer="320"/>' +
-      '</w:sectPr></w:body></w:document>';
-    const styles = `<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="${W}">` +
-      '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="270" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
-      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
-      '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/><w:rPr><w:b/><w:sz w:val="46"/></w:rPr></w:style>' +
-      '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="34"/></w:rPr></w:style>' +
-      '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="25"/></w:rPr></w:style></w:styles>';
-    const footer = `<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="${W}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/><w:color w:val="697A79"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">두란노몰  </w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:rPr><w:color w:val="697A79"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`;
-    const types = '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
-    const relationships = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdDocument" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
-    const documentRelationships = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
-    const media={};let mediaRels='';
-    if(meeting)for(let i=0;i<(meeting.images||[]).length;i++){
-      const item=meeting.images[i];if(!item.dataUrl)continue;
-      const parts=item.dataUrl.split(',');const bytes=Uint8Array.from(atob(parts[1]||''),c=>c.charCodeAt(0));
-      media['word/media/meeting'+(i+1)+'.png']=bytes;
-      mediaRels+=`<Relationship Id="rIdMeetingImage${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/meeting${i+1}.png"/>`;
+    return packageDoc(body, meeting);
+  }
+
+
+  const shortDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v.slice(2).replace(/-/g, '.') : (v || '');
+  function planSideTable(item) {
+    const side = [700, 4100, 900, 1550], widths = [...side, 538, ...side];
+    let out = tableStart(widths, 50);
+    out += row(cell(`${item.cur.label} (분석 월)`, 7250, {span: 4, fill: TEAL, color: 'FFFFFF', bold: true, size: 25}) + cell('', 538, {size: 2}) +
+      cell(`${item.prev.label} (전년 동월)`, 7250, {span: 4, fill: WARM, color: 'FFFFFF', bold: true, size: 25}), {header: true, height: 400});
+    const heads = ['ID', '이벤트명 · 기간 · 담당', '수량', '금액(원)'];
+    out += row(heads.map((h, i) => cell(h, side[i], {size: 18, bold: true, fill: 'E8F1ED', color: TEAL, align: i === 1 || i === 0 ? 'left' : 'right'})).join('') + cell('', 538, {size: 2}) +
+      heads.map((h, i) => cell(h, side[i], {size: 18, bold: true, fill: 'F1EBE5', color: WARM, align: i === 1 || i === 0 ? 'left' : 'right'})).join(''), {header: true, height: 240});
+    const list = s => [...s.found.map(r => ({r})), ...s.missing.map(id => ({id}))];
+    const L = list(item.cur), R = list(item.prev), n = Math.max(L.length, R.length, 1);
+    const half = (x, s, prevSide, i) => {
+      const fill = prevSide ? 'FCFAF7' : 'F5FAF7';
+      if (!x) return side.map((w, j) => cell(i === 0 && j === 1 ? (s.hasFile ? '등록한 ID 없음' : '파일 없음') : '', w, {size: 18, color: MUTED})).join('');
+      if (x.id) return cell(x.id, side[0], {size: 18, fill, rule: true}) + cell('이 달 파일에 없음', side[1], {size: 18, color: MUTED, fill, rule: true}) + cell('—', side[2], {size: 18, align: 'right', fill, rule: true}) + cell('—', side[3], {size: 18, align: 'right', fill, rule: true});
+      const r = x.r, sub = [shortDate(r.start) + (r.end ? ' ~ ' + shortDate(r.end) : ''), r.owner].filter(Boolean).join(' · ');
+      const nameCell = p(fitWord(r.name, side[1] - 80, 18), {size: 18, after: 0}) + p(sub, {size: 15, color: MUTED, after: 0});
+      return cell(r.id, side[0], {size: 18, fill, rule: true, color: prevSide ? WARM : TEAL, bold: true}) + cell(nameCell, side[1], {content: true, fill, rule: true}) +
+        cell(number(r.qty), side[2], {size: 18, align: 'right', fill, rule: true}) + cell(number(r.amt), side[3], {size: 18, align: 'right', fill, rule: true});
+    };
+    for (let i = 0; i < n; i++) out += row(half(L[i], item.cur, false, i) + cell('', 538, {size: 2}) + half(R[i], item.prev, true, i), {height: 380});
+    const total = (s, prevSide) => cell(`${s.found.length}건 합계`, side[0] + side[1], {span: 2, size: 19, bold: true, fill: prevSide ? 'F1EBE5' : 'EAF3EF'}) +
+      cell(number(s.qty), side[2], {size: 19, bold: true, align: 'right', fill: prevSide ? 'F1EBE5' : 'EAF3EF'}) + cell(number(s.amt), side[3], {size: 19, bold: true, align: 'right', fill: prevSide ? 'F1EBE5' : 'EAF3EF'});
+    out += row(total(item.cur, false) + cell('', 538, {size: 2}) + total(item.prev, true), {height: 330});
+    return out + '</w:tbl>';
+  }
+  function buildPlan(d) {
+    const t = d.target, a = d.analysis;
+    let body = p('DURANNO MALL', {size: 20, bold: true, color: TEAL, after: 100});
+    body += p(`${t.year}년 ${t.month}월 이벤트 기획`, {size: 42, bold: true, after: 60, style: 'Title'});
+    body += p(`분석: ${a.year}년 ${a.month}월 vs ${a.year - 1}년 ${a.month}월 이벤트 실적 · 베스트 TOP 10`, {size: 21, color: MUTED, after: 160});
+    d.types.forEach((item, i) => {
+      const rate = item.cur.found.length && item.prev.found.length && item.prev.amt > 0 ? (item.cur.amt / item.prev.amt - 1) * 100 : null;
+      body += heading(`${item.type} 이벤트 · 전년 동월 비교`, i > 0);
+      body += p(`${item.cur.label} ${item.cur.found.length}건 ${number(item.cur.amt)}원 / ${item.prev.label} ${item.prev.found.length}건 ${number(item.prev.amt)}원 · 금액 증감 ${rate == null ? '—' : (rate >= 0 ? '+' : '') + rate.toFixed(1) + '%'}`, {size: 21, bold: true, color: TEAL, after: 120});
+      body += planSideTable(item);
+      body += p('금액은 그 달에 이벤트 상품 묶음이 팔린 금액입니다. 같은 상품이 여러 이벤트에 들어 있을 수 있어 합계는 참고용입니다.', {size: 17, color: MUTED, before: 100});
+    });
+    body += heading(`${t.year}년 ${t.month}월 이벤트 기획`, true);
+    const plans = (d.plans || []).map(x => [x.type, x.name, x.content, String(x.target || '').trim() && Number.isFinite(Number(x.target)) ? number(x.target) + '원' : (x.target || ''), x.effect]);
+    body += genericTable(['구분', '이벤트명', '이벤트 내용', '매출목표', '기대효과'], plans, [1000, 2900, 5538, 1700, 3900]);
+    if (d.best && Array.isArray(d.best.groups)) {
+      for (const group of d.best.groups.slice(0, 3)) {
+        body += heading(`${group.title} · ${d.best.year}년 vs ${d.best.year - 1}년 ${d.best.month}월`, true);
+        body += p(`${group.key === 'own' ? 'F열 월간지와 우편발송비 제외' : '우편발송비 제외'}, 상품명이 칸을 넘으면 넘치는 부분을 ......로 표시합니다.`, {size: 19, color: MUTED, after: 160});
+        body += rankingTable(group, {year: d.best.year, month: d.best.month});
+      }
     }
-    const rels=documentRelationships.replace('</Relationships>',mediaRels+'</Relationships>');
-    return zip({'[Content_Types].xml': types, '_rels/.rels': relationships, 'word/document.xml': document,
-      'word/styles.xml': styles, 'word/footer1.xml': footer, 'word/_rels/document.xml.rels': rels,...media});
+    return packageDoc(body, null);
   }
 
   function buildMonthly(data){
@@ -577,7 +677,7 @@ root.DurannoFit = Object.freeze({fitAll, fitElement, fitText, MARK});
     const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="760" w:right="700" w:bottom="760" w:left="700"/></w:sectPr></w:body></w:document>`;
     return zip({'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>', '_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>', 'word/document.xml':doc});
   }
-  root.DurannoWord = Object.freeze({build,buildMonthly});
+  root.DurannoWord = Object.freeze({build,buildMonthly,buildPlan});
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -850,8 +950,13 @@ function salesBody(r) {
   h += `<p class="muted">자사몰 = 용품 외 매출 + 기독용품 매출 + 우편발송비. 우편발송비: ${r.year}년 ${cs}, ${r.year - 1}년 ${ps}.</p>`;
   for (const note of r.notes || []) h += `<p class="note">${esc(note)}</p>`;
   if ((r.sourceNames || []).length) h += `<p class="muted">자료: ${esc(r.sourceNames.join(', '))}</p>`;
+  h += rankingBody(r);
+  return h;
+}
+function rankingBody(r, titleSuffix = '') {
+  let h = '';
   for (const g of (r.groups || []).slice(0, 3)) {
-    h += `<div class="pdf-break"></div><h2>${esc(g.title)}</h2><h3 style="margin-top:2px">연도별 매출 상위 10종</h3>`;
+    h += `<div class="pdf-break"></div><h2>${esc(g.title)}${titleSuffix}</h2><h3 style="margin-top:2px">연도별 매출 상위 10종</h3>`;
     h += `<p class="muted" style="margin-bottom:8px">연도별 매출액 순위입니다. ${g.key === 'own' ? 'F열 월간지와 우편발송비 제외' : '우편발송비 제외'}, 상품명이 칸을 넘으면 넘치는 부분을 ......로 표시합니다.</p>`;
     const side = (list, has, prev) => {
       const y = r.year - (prev ? 1 : 0);
@@ -916,7 +1021,33 @@ function monthlyBody(list) {
     return h + '<p class="muted">구성비는 연간 총매출 대비 비율이며, 달성률은 목표 대비 비율입니다.</p>';
   }).join('');
 }
+
+function planBody(d) {
+  const t = d.target, a = d.analysis;
+  const sd = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v.slice(2).replace(/-/g, '.') : (v || '');
+  let h = head(`${t.year}년 ${t.month}월 이벤트 기획`, `분석: ${a.year}년 ${a.month}월 vs ${a.year - 1}년 ${a.month}월 이벤트 실적 · 베스트 TOP 10`);
+  d.types.forEach((it, i) => {
+    const rate = it.cur.found.length && it.prev.found.length && it.prev.amt > 0 ? (it.cur.amt / it.prev.amt - 1) * 100 : null;
+    if (i) h += '<div class="pdf-break"></div>';
+    h += `<h2>${esc(it.type)} 이벤트 · 전년 동월 비교</h2><p style="color:#236A63;font-weight:700;margin-bottom:8px">${esc(it.cur.label)} ${it.cur.found.length}건 ${n(it.cur.amt)}원 / ${esc(it.prev.label)} ${it.prev.found.length}건 ${n(it.prev.amt)}원 · 금액 증감 ${rate == null ? '—' : (rate >= 0 ? '+' : '') + rate.toFixed(1) + '%'}</p>`;
+    const side = (s, prev) => {
+      const rows = s.found.map(r => [r.id, {html: `<span class="fit" data-fit data-full="${esc(r.name)}">${esc(r.name)}</span><span style="display:block;color:#697A79;font-size:9px">${esc([sd(r.start) + (r.end ? ' ~ ' + sd(r.end) : ''), r.owner].filter(Boolean).join(' · '))}</span>`}, n(r.qty), n(r.amt)]);
+      for (const id of s.missing) rows.push([id, '이 달 파일에 없음', '—', '—']);
+      if (!rows.length) rows.push(['', s.hasFile ? '등록한 ID 없음' : '파일 없음', '', '']);
+      rows.push({cls: 'total', cells: [`${s.found.length}건`, '합계', n(s.qty), n(s.amt)]});
+      return `<div class="${prev ? 'prev' : 'cur'}"><div class="yhead">${esc(s.label)} ${prev ? '(전년 동월)' : '(분석 월)'}</div>` + table(['ID', '이벤트명 · 기간 · 담당', '수량', '금액(원)'], rows, {right: [2, 3], widths: [10, 58, 11, 21]}) + '</div>';
+    };
+    h += `<div class="pair">${side(it.cur, false)}${side(it.prev, true)}</div>`;
+    h += '<p class="muted">금액은 그 달에 이벤트 상품 묶음이 팔린 금액입니다. 같은 상품이 여러 이벤트에 들어 있을 수 있어 합계는 참고용입니다.</p>';
+  });
+  h += `<div class="pdf-break"></div><h2>${t.year}년 ${t.month}월 이벤트 기획</h2>`;
+  const rows = (d.plans || []).map(x => [x.type, x.name || '—', {html: `<span class="pre">${esc(x.content || '—')}</span>`}, String(x.target || '').trim() && Number.isFinite(Number(x.target)) ? n(x.target) + '원' : '—', {html: `<span class="pre">${esc(x.effect || '—')}</span>`}]);
+  h += table(['구분', '이벤트명', '이벤트 내용', '매출목표', '기대효과'], rows.length ? rows : [['—', '—', '—', '—', '—']], {right: [3], widths: [7, 19, 37, 11, 26]});
+  if (d.best) h += rankingBody({groups: d.best.groups, year: d.best.year, month: d.best.month}, ` · ${d.best.year}년 vs ${d.best.year - 1}년 ${d.best.month}월`);
+  return h;
+}
 function render(kind, d) {
+  if (kind === 'plan') return planBody(d.plan);
   if (kind === 'monthly') return monthlyBody(d.monthly);
   const r = d.report;
   if (kind === 'events') return head(`${r.year}년 ${r.month}월 이벤트 실적`, '선택한 도서 및 용품 이벤트의 판매 실적') + eventsBody(d.events);
@@ -1113,6 +1244,10 @@ function getPeriod(){
 }
 function goalValue(value){return clean(value)!==''&&Number.isFinite(num(value))&&num(value)>=0?num(value):null;}
 function goalsFor(year,month){const key=year+'-'+month;return goals[key]??(goals[key]=Array(5).fill(''));}
+function groupsFor(rows,year,month){
+  const a=rows.filter(r=>r.y===year&&r.m===month),b=rows.filter(r=>r.y===year-1&&r.m===month);
+  return groupSpecs.map(spec=>({...spec,current:aggregate(a.filter(r=>filters[spec.index](r)&&!(spec.key==='own'&&r.monthly))),previous:aggregate(b.filter(r=>filters[spec.index](r)&&!(spec.key==='own'&&r.monthly))),hasCurrent:a.length>0,hasPrevious:b.length>0}));
+}
 function buildReport(){
   const period=getPeriod();if(!period) return null;
   const {year,month}=period;
@@ -1140,9 +1275,9 @@ function changeLabel(a,b,hasBoth){
   return `<span class="${rate>=0?'up':'down'}">전년 대비 ${rate>0?'+':''}${rate.toFixed(1)}%</span>`;
 }
 const groupIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19V10h4v9M10 19V5h4v14M16 19V8h4v11M3 20h18" stroke-linejoin="round"/></svg>';
-function renderYearCard(group,previous){
+function renderYearCard(group,previous,ctx=report){
   const rows=previous?group.previous:group.current,available=previous?group.hasPrevious:group.hasCurrent;
-  const year=report.year-(previous?1:0);
+  const year=ctx.year-(previous?1:0);
   let contents='';
   if(!available) contents='<tr><td class="rank-empty" colspan="4">해당 연도 자료가 없습니다.<br>같은 월의 매출 엑셀을 함께 선택해 주세요.</td></tr>';
   else if(!rows.length) contents='<tr><td class="rank-empty" colspan="4">해당 상품군의 매출이 없습니다.</td></tr>';
@@ -1150,7 +1285,7 @@ function renderYearCard(group,previous){
     contents=rows.map((r,i)=>`<tr data-product-id="${esc(r.id)}"><td class="rank-cell"><span class="rank-number ${i<3?'medal':''}">${i+1}</span></td><td><span class="product-name" data-fit data-full="${esc(r.name)}" tabindex="0" title="${esc(r.name)}" aria-label="${esc(r.name)}">${esc(r.name)}</span></td><td class="numeric">${fmt(r.qty)}</td><td class="numeric amount">${fmt(r.amt)}</td></tr>`).join('');
     for(let i=rows.length;i<Math.max(group.current.length,group.previous.length);i++) contents+=`<tr class="placeholder-row" aria-hidden="true"><td class="rank-cell"><span class="rank-number">${i+1}</span></td><td class="blank-name">—</td><td class="numeric blank-name">—</td><td class="numeric blank-name">—</td></tr>`;
   }
-  return `<article class="year-card ${previous?'previous':'current'}" data-year="${year}"><div class="year-heading"><h4>${year}<small>년</small></h4><span>${report.month}월 매출 순위</span></div><table class="ranking-table" aria-label="${esc(group.title)} ${year}년"><thead><tr><th scope="col">순위</th><th scope="col">상품명</th><th scope="col" class="numeric">수량</th><th scope="col" class="numeric">금액(원)</th></tr></thead><tbody>${contents}</tbody></table>${available&&rows.length?`<div class="rank-footer"><span>상위 ${rows.length}종 합계</span><strong class="num">${fmt(sum(rows))}원</strong></div>`:''}</article>`;
+  return `<article class="year-card ${previous?'previous':'current'}" data-year="${year}"><div class="year-heading"><h4>${year}<small>년</small></h4><span>${ctx.month}월 매출 순위</span></div><table class="ranking-table" aria-label="${esc(group.title)} ${year}년"><thead><tr><th scope="col">순위</th><th scope="col">상품명</th><th scope="col" class="numeric">수량</th><th scope="col" class="numeric">금액(원)</th></tr></thead><tbody>${contents}</tbody></table>${available&&rows.length?`<div class="rank-footer"><span>상위 ${rows.length}종 합계</span><strong class="num">${fmt(sum(rows))}원</strong></div>`:''}</article>`;
 }
 function savedMetaText(){const m=saved&&saved.meta;if(!m||!m.savedAt)return '';const d=new Date(m.savedAt);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · ${m.savedBy||''}`;}
 function renderSales(){
@@ -1211,22 +1346,60 @@ const idCount=ids=>TYPES.reduce((s,t)=>s+ids[t].length,0);
 function parseIds(){const out=emptyIds();for(const t of TYPES){const a=$(ID_INPUT[t]).value.trim().split(/[\s,;]+/).filter(Boolean);const bad=a.find(id=>!/^\d{4}$/.test(id));if(bad)throw Error(`${t} 이벤트 ID는 4자리 숫자로 입력해 주세요. (확인: ${bad})`);out[t]=[...new Set(a)];}return out;}
 function showIds(){for(const t of TYPES)$(ID_INPUT[t]).value=selectedIds[t].join(', ');}
 function idSummary(){return TYPES.map(t=>`${t} ID ${selectedIds[t].length}개`).join(' / ');}
-function parseEvents(sheets){
-  const map=new Map();let recognized=0;
+// 이벤트 엑셀 읽기 (1번·4번 탭 공통)
+// - 도서 시트의 위·아래 두 덩어리(자사·타사)는 같은 ID끼리 더합니다.
+// - 열이 옆으로 밀린 행은 제자리로 읽습니다.
+// - 도서 시트에 용품 시트가 통째로 붙어 있으면 도서 집계에서 뺍니다.
+const unent=s=>String(s).replace(/&#(\d+);/g,(m,c)=>String.fromCodePoint(+c)).replace(/&#x([0-9a-f]+);/gi,(m,c)=>String.fromCodePoint(parseInt(c,16))).replace(/&(amp|lt|gt|quot|apos);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[k]));
+function eventDate(v){
+  const s=clean(v);if(!s)return '';
+  if(/^\d+(\.\d+)?$/.test(s)&&+s>20000&&+s<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(+s)*86400000);return d.toISOString().slice(0,10);}
+  let m=s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/),y,mo,da;
+  if(m){y=+m[1];mo=+m[2];da=+m[3];}else if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){y=+m[3];mo=+m[1];da=+m[2];}
+  if(y){const d=new Date(Date.UTC(y,mo-1,da));if(d.getUTCFullYear()===y&&d.getUTCMonth()===mo-1&&d.getUTCDate()===da)return d.toISOString().slice(0,10);}
+  return s;
+}
+function parseEventsFull(sheets){
+  const perType={도서:[],용품:[]};let recognized=0,shifted=0;const notices=[];
   for(const sheet of sheets){
     const type=sheet.name.includes('용품')?'용품':sheet.name.includes('도서')?'도서':null;
     if(!type)continue;
     const header=sheet.rows.findIndex(r=>clean(r[1])==='이벤트ID'&&clean(r[2])==='이벤트명'&&clean(r[3])==='수량'&&clean(r[4])==='금액');
     if(header<0)continue;recognized++;
     for(const r of sheet.rows.slice(header+1)){
-      const id=clean(r[1]);if(!/^\d{4}$/.test(id)||!clean(r[2])||clean(r[4])===''||!Number.isFinite(num(r[3]))||!Number.isFinite(num(r[4])))continue;
-      const key=type+'-'+id,old=map.get(key)||{key,type,id,name:clean(r[2]),qty:0,amt:0};
-      old.qty+=num(r[3]);old.amt+=num(r[4]);map.set(key,old);
+      const id=clean(r[1]);if(!/^\d{4}$/.test(id)||!clean(r[2]))continue;
+      let q=r[3],a=r[4],st=r[5],en=r[6],ow=r[7];
+      if(clean(q)===''&&clean(a)===''){
+        const rest=r.slice(3).filter(v=>clean(v)!=='');
+        if(rest.length>=2){[q,a,st,en,ow]=rest;shifted++;}
+      }
+      if(clean(a)===''||!Number.isFinite(num(q))||!Number.isFinite(num(a)))continue;
+      perType[type].push({type,id,name:unent(clean(r[2])),qty:num(q),amt:num(a),start:eventDate(st),end:eventDate(en),owner:clean(ow),line:r._row||0});
     }
   }
   if(!recognized)throw Error('도서/용품 시트의 이벤트ID, 이벤트명, 수량, 금액 열을 확인해 주세요.');
-  return [...map.values()];
+  if(shifted)notices.push(`열이 옆으로 밀린 ${shifted}행을 제자리로 읽었습니다.`);
+  const g=perType.용품,b=perType.도서;
+  if(g.length>=20&&b.length){
+    const sig=r=>[r.id,r.name,r.qty,r.amt].join('|'),gs=new Set(g.map(sig));
+    let i=0;const drop=new Set();
+    while(i<b.length){
+      if(!gs.has(sig(b[i]))){i++;continue;}
+      let j=i;while(j<b.length&&gs.has(sig(b[j])))j++;
+      if(j-i>=Math.max(20,g.length*0.8)){for(let k=i;k<j;k++)drop.add(k);notices.push(`도서 시트 ${b[i].line||''}~${b[j-1].line||''}행(${j-i}건)이 용품 시트와 똑같아 도서 집계에서 뺐습니다.`);}
+      i=j;
+    }
+    if(drop.size)perType.도서=b.filter((_,k)=>!drop.has(k));
+  }
+  const map=new Map();
+  for(const t of TYPES)for(const r of perType[t]){
+    const key=t+'-'+r.id,old=map.get(key);
+    if(old){old.qty+=r.qty;old.amt+=r.amt;}
+    else map.set(key,{key,type:t,id:r.id,name:r.name,qty:r.qty,amt:r.amt,start:r.start,end:r.end,owner:r.owner});
+  }
+  return {rows:[...map.values()],notices};
 }
+function parseEvents(sheets){return parseEventsFull(sheets).rows;}
 function visibleEvents(){return eventRows.filter(r=>(selectedIds[r.type]||[]).includes(r.id)).sort((a,b)=>b.amt-a.amt||a.id.localeCompare(b.id));}
 function chosen(){return visibleEvents().filter(r=>eventState.get(r.key)?.checked).map(r=>({...r,name:eventState.get(r.key).name,target:goalValue(eventState.get(r.key).target)}));}
 function updateEventButton(){const n=chosen().length;$('eventWord').disabled=$('eventPdf').disabled=!n||eventBusy;$('selection-count').textContent='선택 '+n+'건';}
@@ -1264,15 +1437,22 @@ async function loadEvents(files){
     const ids=parseIds();if(!idCount(ids))throw Error('도서 또는 용품 이벤트 ID를 먼저 등록해 주세요.');
     if(!/\.xlsx$/i.test(file.name))throw Error('.xlsx 형식의 이벤트 파일을 선택해 주세요.');
     status('eventStatus','이벤트 자료를 읽고 있습니다…',false,true);
-    const parsed=parseEvents(await workbook(file));if(token!==eventLoadToken)return;
+    const full=parseEventsFull(await workbook(file));if(token!==eventLoadToken)return;const parsed=full.rows;
     selectedIds=ids;eventRows=parsed;eventState=new Map();eventBusy=false;eventFileName=file.name;
     $('events-file-label').textContent=file.name;renderEvents();markDirty();
+    if(full.notices.length)status('eventStatus',$('eventStatus').textContent+' · 보정: '+full.notices.join(' '));
   }catch(e){if(token!==eventLoadToken)return;eventRows=[];eventState.clear();eventBusy=false;renderEvents();status('eventStatus',e.message,true);}
 }
 $('events').addEventListener('change',()=>{loadEvents([...$('events').files]);$('events').value='';});setupDrop('events-drop',loadEvents);
 for(const [id,checked]of[['all',true],['none',false]])$(id).addEventListener('click',()=>{for(const r of visibleEvents())eventState.get(r.key).checked=checked;renderEvents();markDirty();});
 
 window.DurannoWorkbook=workbook;
+window.DurannoEvents=Object.freeze({parse:parseEventsFull});
+function rankingHtml(groups,ctx){return groups.map(g=>`<section class="ranking-section" data-group="${g.key}"><div class="ranking-heading"><span class="group-icon">${groupIcon}</span><div><h3>${esc(g.title)}</h3><p>${esc(g.description)}</p></div></div><div class="year-pair">${renderYearCard(g,false,ctx)}${renderYearCard(g,true,ctx)}</div></section>`).join('');}
+window.DurannoSales=Object.freeze({
+  async read(files){const sheets=[];for(const f of files){if(!/\.xlsx$/i.test(f.name))throw Error('.xlsx 형식의 엑셀 파일을 선택해 주세요.');sheets.push(...await workbook(f));}return parseSales(sheets);},
+  groupsFor,rankingHtml
+});
 window.DurannoData=Object.freeze({
   getReport:()=>buildReport(),
   getEvents:()=>chosen(),
@@ -1440,8 +1620,204 @@ renderMonthly();
 </script>
 <script>
 (()=>{'use strict';
+/* ④ 이벤트 기획 분석
+   기획 대상 월(예: 2027년 2월)을 고르면 분석 월(2026년 2월)과 전년 동월(2025년 2월)을 비교합니다.
+   도서·용품 ID는 연도별로 따로 등록하고, 각 연도의 이벤트 엑셀에서 그 시트만 찾습니다. */
 const $=id=>document.getElementById(id);
-const S=window.DurannoStore,D=window.DurannoData,M=window.DurannoMeeting,MO=window.DurannoMonthly,W=window.DurannoWord;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+const clean=s=>String(s??'').trim();
+const TYPES=['도서','용품'],SIDES=['cur','prev'];
+const pad=m=>String(m).padStart(2,'0');
+const toast=t=>window.DurannoToast(t);
+const touch=()=>window.DurannoShell&&window.DurannoShell.markDirty('plan');
+const blankPlan=(type='도서')=>({type,name:'',content:'',target:'',effect:''});
+let target=null,state=fresh(),dirty=false,loading=false,loadedSavedAt=null,loadedSavedBy=null,salesRows=null,salesNotes=[];
+
+function fresh(){return {ids:{도서:{cur:[],prev:[]},용품:{cur:[],prev:[]}},files:{cur:null,prev:null},plans:[blankPlan('도서'),blankPlan('용품')],best:null};}
+function defaultTarget(){const d=new Date();const t=new Date(d.getFullYear(),d.getMonth()+2,1);return {year:t.getFullYear(),month:t.getMonth()+1};}
+const analysis=()=>({year:target.year-1,month:target.month});
+const sideYear=s=>analysis().year-(s==='prev'?1:0);
+const sideLabel=s=>`${sideYear(s)}년 ${target.month}월`;
+const path=()=>`data/plans/${target.year}/${pad(target.month)}/plan.json`;
+
+for(let m=1;m<=12;m++)$('planMonth').add(new Option(m+'월',m));
+
+/* ---------- 화면 ---------- */
+function labels(){
+  const a=analysis();
+  $('planPeriodBadge').textContent=`분석 ${a.year}년 ${a.month}월 vs ${a.year-1}년 ${a.month}월`;
+  $('planTitle').textContent=`${target.year}년 ${target.month}월 이벤트 기획`;
+  $('planBestTitle').textContent=`베스트 TOP 10 · ${a.year}년 ${a.month}월 vs ${a.year-1}년 ${a.month}월`;
+  for(const t of TYPES)for(const s of SIDES)$(`planIdsLabel-${t}-${s}`).textContent=`${t} · ${sideLabel(s)}${s==='cur'?' (분석 월)':' (전년 동월)'}`;
+  for(const s of SIDES){
+    $(`planFileTitle-${s}`).textContent=`${sideLabel(s)} 이벤트 엑셀`;
+    const f=state.files[s];$(`planFileLabel-${s}`).textContent=f?f.name+(f.fromSave?' (저장본)':''):'도서 / 용품 시트가 있는 .xlsx';
+  }
+}
+function showIds(){for(const t of TYPES)for(const s of SIDES)$(`planIds-${t}-${s}`).value=state.ids[t][s].join(', ');}
+function readIds(){
+  const out={도서:{cur:[],prev:[]},용품:{cur:[],prev:[]}};
+  for(const t of TYPES)for(const s of SIDES){
+    const a=$(`planIds-${t}-${s}`).value.trim().split(/[\s,;]+/).filter(Boolean);
+    const bad=a.find(x=>!/^\d{4}$/.test(x));
+    if(bad)throw Error(`${t} ${sideLabel(s)} 이벤트 ID는 4자리 숫자로 입력해 주세요. (확인: ${bad})`);
+    out[t][s]=[...new Set(a)];
+  }
+  return out;
+}
+function sideRows(t,s){
+  const file=state.files[s],ids=state.ids[t][s];
+  const found=[],missing=[];
+  for(const id of ids){const r=file&&file.rows.find(x=>x.type===t&&x.id===id);if(r)found.push(r);else missing.push(id);}
+  found.sort((a,b)=>b.amt-a.amt||a.id.localeCompare(b.id));
+  return {found,missing,hasFile:Boolean(file),qty:found.reduce((a,r)=>a+r.qty,0),amt:found.reduce((a,r)=>a+r.amt,0)};
+}
+const period=r=>{const st=r.start?r.start.slice(2).replace(/-/g,'.'):'?',en=r.end?(/^\d{4}-\d{2}-\d{2}$/.test(r.end)?r.end.slice(2).replace(/-/g,'.'):r.end):'';return st+(en?' ~ '+en:'');};
+function card(t,s,d){
+  const rows=d.found.map(r=>`<tr><td class="num">${esc(r.id)}</td><td><span class="product-name" data-fit data-full="${esc(r.name)}" title="${esc(r.name)}">${esc(r.name)}</span><small class="plan-period">${esc(period(r))}${r.owner?' · '+esc(r.owner):''}</small></td><td class="numeric">${fmt(r.qty)}</td><td class="numeric amount">${fmt(r.amt)}</td></tr>`).join('')
+    +d.missing.map(id=>`<tr class="placeholder-row"><td class="num">${esc(id)}</td><td class="blank-name">${d.hasFile?'이 달 파일에 없음 (매출 0 또는 ID 확인)':'파일을 올려 주세요'}</td><td class="numeric blank-name">—</td><td class="numeric blank-name">—</td></tr>`).join('');
+  const empty=`<tr><td class="rank-empty" colspan="4">${state.ids[t][s].length?'':`등록한 ${t} ID가 없습니다.`}</td></tr>`;
+  return `<article class="year-card ${s==='prev'?'previous':'current'}"><div class="year-heading"><h4>${sideYear(s)}<small>년</small></h4><span>${target.month}월 ${t} 이벤트</span></div><table class="ranking-table plan-table" aria-label="${sideLabel(s)} ${t} 이벤트"><colgroup><col style="width:58px"><col><col style="width:62px"><col style="width:110px"></colgroup><thead><tr><th scope="col">ID</th><th scope="col">이벤트명 · 기간 · 담당</th><th scope="col" class="numeric">수량</th><th scope="col" class="numeric">금액(원)</th></tr></thead><tbody>${rows||empty}</tbody></table>${d.found.length?`<div class="rank-footer"><span>${d.found.length}건 합계</span><strong class="num">${fmt(d.amt)}원</strong></div>`:''}</article>`;
+}
+function renderCompare(){
+  let html='';
+  for(const t of TYPES){
+    const c=sideRows(t,'cur'),p=sideRows(t,'prev');
+    const rate=c.found.length&&p.found.length&&p.amt>0?(c.amt/p.amt-1)*100:null;
+    html+=`<section class="ranking-section" data-plan-type="${t}"><div class="ranking-heading"><span class="group-icon plan-icon ${t==='용품'?'goods':''}">${t==='도서'?'書':'品'}</span><div><h3>${t} 이벤트 · 전년 동월 비교</h3><p>${sideLabel('cur')} ${c.found.length}건 ${fmt(c.amt)}원 / ${sideLabel('prev')} ${p.found.length}건 ${fmt(p.amt)}원 · 금액 증감 <b class="${rate==null?'':rate>=0?'up':'down'}">${rate==null?'—':(rate>=0?'+':'')+rate.toFixed(1)+'%'}</b></p></div></div><div class="year-pair">${card(t,'cur',c)}${card(t,'prev',p)}</div></section>`;
+  }
+  $('planCompare').innerHTML=html;
+  const notes=SIDES.flatMap(s=>(state.files[s]&&state.files[s].notices||[]).map(n=>sideLabel(s)+' 파일: '+n));
+  $('planQuality').innerHTML=notes.length?'<strong>파일 보정</strong>'+notes.map(esc).join('<br>'):'';
+  window.DurannoFit.fitAll($('planCompare'));
+}
+function renderPlans(){
+  const host=$('planRows');host.replaceChildren();
+  state.plans.forEach((p,i)=>{
+    const el=document.createElement('div');el.className='plan-card';
+    el.innerHTML=`<div class="plan-card-top"><label>구분<select data-k="type"><option>도서</option><option>용품</option></select></label><label class="grow">이벤트명<input data-k="name" placeholder="이벤트명 입력"></label><label>매출목표(원)<input data-k="target" type="number" min="0" step="1" placeholder="선택 입력"></label><button type="button" class="button ghost plan-del" title="이 기획 삭제">삭제</button></div><label>이벤트 내용<textarea data-k="content" class="notes-input" placeholder="대상 상품, 혜택(할인·사은품), 기간, 노출 채널 등"></textarea></label><label>기대효과<textarea data-k="effect" class="notes-input" placeholder="예상 판매량, 신규 고객 유입, 연계 판매 등"></textarea></label>`;
+    el.querySelectorAll('[data-k]').forEach(inp=>{inp.value=p[inp.dataset.k]??'';inp.addEventListener('input',()=>{p[inp.dataset.k]=inp.value;});inp.addEventListener('change',()=>{p[inp.dataset.k]=inp.value;});});
+    el.querySelector('.plan-del').onclick=()=>{state.plans.splice(i,1);renderPlans();touch();};
+    host.append(el);
+  });
+  if(!state.plans.length)host.innerHTML='<p class="input-help">기획이 없습니다. 아래 버튼으로 추가하세요.</p>';
+}
+function renderBest(){
+  const b=state.best,a=analysis();
+  if(!b){$('planBest').innerHTML='<div class="empty-state"><div class="empty-symbol" aria-hidden="true">▤</div><strong>베스트 TOP 10이 여기에 표시됩니다.</strong><p>'+`${a.year}년 ${a.month}월과 ${a.year-1}년 ${a.month}월이 들어 있는 상품매출 엑셀을 선택하세요.`+'</p></div>';$('planBestStatus').textContent='';return;}
+  $('planBest').innerHTML=window.DurannoSales.rankingHtml(b.groups,{year:a.year,month:a.month});
+  $('planBestStatus').textContent=`${(b.sourceNames||[]).join(', ')}${b.fromSave?' (저장본)':''} · ${a.year}년 ${a.month}월 ${fmt(b.counts.cur)}행 / ${a.year-1}년 ${a.month}월 ${fmt(b.counts.prev)}행${!b.counts.cur||!b.counts.prev?' · 자료가 없는 연도가 있습니다.':''}`;
+  window.DurannoFit.fitAll($('planBest'));
+}
+function renderAll(){labels();showIds();renderCompare();renderPlans();renderBest();renderMeta();}
+function renderMeta(){$('planMeta').textContent=loadedSavedAt?`저장됨 ${new Date(loadedSavedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${loadedSavedBy||''}`:'저장 기록 없음';}
+
+/* ---------- 입력 ---------- */
+$('planApply').onclick=()=>{try{state.ids=readIds();renderCompare();touch();toast('이벤트 ID를 적용했습니다.');}catch(e){toast(e.message);}};
+function fileMonth(name){const m=String(name).match(/(20\d{2})[-_.년\s]?(\d{1,2})/);return m?{year:+m[1],month:+m[2]}:null;}
+async function loadEventFile(s,file){
+  if(!file)return;
+  try{
+    if(!/\.xlsx$/i.test(file.name))throw Error('.xlsx 형식의 이벤트 파일을 선택해 주세요.');
+    const full=window.DurannoEvents.parse(await window.DurannoWorkbook(file));
+    state.files[s]={name:file.name,rows:full.rows,notices:full.notices};
+    try{state.ids=readIds();}catch(e){}
+    labels();renderCompare();touch();
+    const fm=fileMonth(file.name);
+    if(fm&&(fm.year!==sideYear(s)||fm.month!==target.month))toast(`파일 이름은 ${fm.year}년 ${fm.month}월인데 ${sideLabel(s)} 칸에 올렸습니다. 맞는지 확인하세요.`);
+    else toast(`${sideLabel(s)} 이벤트 ${fmt(full.rows.length)}건을 읽었습니다.`);
+  }catch(e){toast('이벤트 파일 오류: '+e.message);}
+}
+for(const s of SIDES){
+  const inp=$(`planFile-${s}`),box=$(`planDrop-${s}`);
+  inp.addEventListener('change',()=>{loadEventFile(s,inp.files[0]);inp.value='';});
+  box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('drag');});
+  box.addEventListener('dragleave',()=>box.classList.remove('drag'));
+  box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('drag');loadEventFile(s,e.dataTransfer.files[0]);});
+}
+$('planAddRow').onclick=()=>{state.plans.push(blankPlan());renderPlans();touch();};
+$('planSales').addEventListener('change',async()=>{
+  const files=[...$('planSales').files];$('planSales').value='';if(!files.length)return;
+  $('planBestStatus').textContent='상품매출 엑셀을 읽고 있습니다…';
+  try{
+    const parsed=await window.DurannoSales.read(files),a=analysis();
+    const rows=parsed.rows,cur=rows.filter(r=>r.y===a.year&&r.m===a.month).length,prev=rows.filter(r=>r.y===a.year-1&&r.m===a.month).length;
+    if(!cur&&!prev)throw Error(`${a.year}년 ${a.month}월, ${a.year-1}년 ${a.month}월 매출이 파일에 없습니다.`);
+    salesRows=rows;
+    state.best={sourceNames:files.map(f=>f.name),groups:window.DurannoSales.groupsFor(rows,a.year,a.month),counts:{cur,prev}};
+    renderBest();touch();
+  }catch(e){$('planBestStatus').textContent=e.message;toast(e.message);}
+});
+
+/* ---------- 기간 · 불러오기 ---------- */
+let savedPaths=[];
+function fillSaved(){
+  const ms=savedPaths.map(x=>x.match(/^data\/plans\/(\d{4})\/(\d{2})\/plan\.json$/)).filter(Boolean).map(m=>({y:+m[1],m:+m[2]})).sort((a,b)=>b.y-a.y||b.m-a.m);
+  $('planSaved').innerHTML=`<option value="">${ms.length?`저장된 기획 ${ms.length}건`:'저장된 기획 없음'}</option>`+ms.map(x=>`<option value="${x.y}-${x.m}">${x.y}년 ${x.m}월 기획</option>`).join('');
+  const v=target?target.year+'-'+target.month:'';$('planSaved').value=[...$('planSaved').options].some(o=>o.value===v)?v:'';
+}
+async function load(t){
+  target=t;$('planYear').value=t.year;$('planMonth').value=String(t.month);
+  loading=true;state=fresh();salesRows=null;loadedSavedAt=null;loadedSavedBy=null;
+  const S=window.DurannoStore;
+  try{
+    const txt=S.isReady()?await S.backend().readText(path()):null;
+    if(txt){
+      const d=JSON.parse(txt);
+      for(const tp of TYPES)for(const s of SIDES)state.ids[tp][s]=(d.ids&&d.ids[tp]&&Array.isArray(d.ids[tp][s]))?d.ids[tp][s].map(String):[];
+      for(const s of SIDES)state.files[s]=d.files&&d.files[s]?{...d.files[s],fromSave:true}:null;
+      if(Array.isArray(d.plans))state.plans=d.plans.map(p=>({...blankPlan(),...p}));
+      state.best=d.best?{...d.best,fromSave:true}:null;
+      loadedSavedAt=d.savedAt||null;loadedSavedBy=d.savedBy||null;
+    }
+  }catch(e){toast('기획 불러오기 실패: '+e.message);}
+  loading=false;dirty=false;renderAll();fillSaved();
+  window.DurannoShell&&window.DurannoShell.recompute();
+}
+async function changeTarget(t){
+  if(target&&t.year===target.year&&t.month===target.month)return;
+  if(dirty&&!confirm(`${target.year}년 ${target.month}월 기획에 저장하지 않은 변경이 있습니다.\n저장하지 않고 ${t.year}년 ${t.month}월 기획으로 이동할까요?`)){$('planYear').value=target.year;$('planMonth').value=String(target.month);fillSaved();return;}
+  await load(t);
+}
+function pickTarget(){const y=Number($('planYear').value),m=Number($('planMonth').value);if(!Number.isInteger(y)||y<2001||y>2100||m<1||m>12){toast('기획 대상 연도와 월을 확인하세요.');return;}changeTarget({year:y,month:m});}
+$('planYear').addEventListener('change',e=>{e.stopPropagation();pickTarget();});
+$('planMonth').addEventListener('change',e=>{e.stopPropagation();pickTarget();});
+$('planSaved').addEventListener('change',e=>{e.stopPropagation();const v=$('planSaved').value;if(!v)return;const [y,m]=v.split('-').map(Number);changeTarget({year:y,month:m});});
+
+/* ---------- 저장 · 내보내기용 ---------- */
+function snapshot(author,now){
+  try{state.ids=readIds();}catch(e){}
+  const files={};
+  for(const s of SIDES){const f=state.files[s];files[s]=f?{name:f.name,notices:f.notices||[],rows:f.rows.map(r=>({type:r.type,id:r.id,name:r.name,qty:r.qty,amt:r.amt,start:r.start||'',end:r.end||'',owner:r.owner||''}))}:null;}
+  const best=state.best?{sourceNames:state.best.sourceNames,counts:state.best.counts,groups:state.best.groups}:null;
+  return {schema:1,app:'두란노몰 월간 리포트 V6.2 · 이벤트 기획',target:{...target},analysis:analysis(),savedAt:now,savedBy:author,
+    ids:state.ids,plans:state.plans.filter(p=>Object.entries(p).some(([k,v])=>k!=='type'&&clean(v))),best,files};
+}
+function exportData(){
+  try{state.ids=readIds();}catch(e){}
+  const types=TYPES.map(t=>({type:t,cur:{label:sideLabel('cur'),...sideRows(t,'cur')},prev:{label:sideLabel('prev'),...sideRows(t,'prev')}}));
+  const a=analysis();
+  return {target:{...target},analysis:a,types,plans:state.plans.filter(p=>Object.entries(p).some(([k,v])=>k!=='type'&&clean(v))),best:state.best?{groups:state.best.groups,year:a.year,month:a.month}:null};
+}
+window.DurannoPlan=Object.freeze({
+  path:()=>path(),label:()=>`${target.year}년 ${target.month}월 이벤트 기획`,
+  isDirty:()=>dirty,touch(){if(!loading)dirty=true;},
+  loadedSavedAt:()=>loadedSavedAt,
+  markSaved(now,author){dirty=false;loadedSavedAt=now;loadedSavedBy=author;renderMeta();},
+  snapshot,exportData,
+  async boot(paths){savedPaths=paths||[];await load(target||defaultTarget());},
+  setSavedList(paths){savedPaths=paths||[];fillSaved();},
+  render:renderAll
+});
+target=defaultTarget();renderAll();
+})();
+
+</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const S=window.DurannoStore,D=window.DurannoData,M=window.DurannoMeeting,MO=window.DurannoMonthly,W=window.DurannoWord,PL=window.DurannoPlan;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>window.DurannoToast(t);
 const pad=m=>String(m).padStart(2,'0');
@@ -1466,16 +1842,19 @@ function renderState(){
   $('saveState').innerHTML=`<strong>${esc(title)}</strong>${esc(sub)}`;
   $('saveBtn').disabled=saving||busy;
 }
-function markDirty(scope){if(booting)return;dirty=true;if(scope!=='monthly')reportDirty=true;renderState();}
-window.DurannoShell=Object.freeze({markDirty});
-const scopeOf=t=>t.closest('#monthly-page')?'monthly':'report';
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('main')&&t.type!=='file')markDirty(scopeOf(t));},true);
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.closest&&t.closest('main')&&t.type!=='file'&&t.id!=='monthlyYear')markDirty(scopeOf(t));},true);
+function markDirty(scope='report'){if(booting)return;if(scope==='plan'){PL.touch();if(!PL.isDirty())return;}dirty=true;if(scope==='report')reportDirty=true;renderState();}
+function recompute(){dirty=reportDirty||MO.dirtyYears().length>0||PL.isDirty();renderState();}
+window.DurannoShell=Object.freeze({markDirty,recompute});
+const scopeOf=t=>t.closest('#monthly-page')?'monthly':t.closest('#plan-page')?'plan':'report';
+const skip=t=>t.type==='file'||t.closest('[data-nodirty]');
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('main')&&!skip(t))markDirty(scopeOf(t));},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.closest&&t.closest('main')&&!skip(t)&&t.id!=='monthlyYear')markDirty(scopeOf(t));},true);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 
 /* ---------- 불러오기 ---------- */
 async function listAll(){return S.backend().list('data/');}
 function fillSavedList(paths){
+  PL.setSavedList(paths);
   const months=paths.map(x=>x.match(/^data\/(\d{4})\/(\d{2})\/report\.json$/)).filter(Boolean).map(m=>({y:+m[1],m:+m[2]})).sort((a,b)=>b.y-a.y||b.m-a.m);
   $('savedList').innerHTML=`<option value="">${months.length?`저장된 리포트 ${months.length}건`:'저장된 리포트 없음'}</option>`+months.map(x=>`<option value="${x.y}-${x.m}">${x.y}년 ${x.m}월</option>`).join('');
   syncSavedSelect();
@@ -1496,7 +1875,7 @@ async function loadPeriod(p){
   loadedSavedAt=rep&&rep.savedAt||null;loadedSavedBy=rep&&rep.savedBy||null;
   D.loadSaved(rep);
   await M.set(rep&&rep.meeting||null);
-  booting=false;busy=false;reportDirty=false;dirty=MO.dirtyYears().length>0;
+  booting=false;busy=false;reportDirty=false;dirty=MO.dirtyYears().length>0||PL.isDirty();
   syncSavedSelect();renderState();
   window.dispatchEvent(new CustomEvent('duranno-period-changed'));
 }
@@ -1510,6 +1889,7 @@ async function boot(){
     const files=[];
     for(const path of paths.filter(x=>/^data\/monthly\/\d{4}\.json$/.test(x))){const t=await S.backend().readText(path);if(t)try{files.push(JSON.parse(t));}catch(e){}}
     MO.load(files);
+    await PL.boot(paths);
   }catch(e){toast(e.message);}
   busy=false;
   await loadPeriod(period());
@@ -1536,11 +1916,12 @@ async function save(){
   const sales=D.snapshotSales(),goals=D.getGoals(),events=D.getEventsState(),meeting=M.get();
   const hasContent=Boolean(sales||events.rows.length||Object.values(events.ids||{}).some(a=>a.length)||M.hasContent()||goals.some(v=>v));
   const reportHas=reportDirty&&(hasContent||Boolean(loadedSavedAt));
-  const years=MO.dirtyYears();
-  if(!reportHas&&!years.length){toast(dirty?'저장할 내용이 없습니다.':'변경된 내용이 없습니다.');return;}
+  const years=MO.dirtyYears(),planHas=PL.isDirty();
+  if(!reportHas&&!years.length&&!planHas){toast(dirty?'저장할 내용이 없습니다.':'변경된 내용이 없습니다.');return;}
   saving=true;renderState();
   const be=S.backend(),author=S.config().author.trim();
-  const what=[reportHas?`${p.year}년 ${p.month}월 리포트`:'',years.length?`월별매출(${years.join(', ')})`:''].filter(Boolean).join(' + ');
+  const what=[reportHas?`${p.year}년 ${p.month}월 리포트`:'',years.length?`월별매출(${years.join(', ')})`:'',planHas?PL.label():''].filter(Boolean).join(' + ');
+  let confirmedPlan=false;
   let confirmedOverwrite=false;
   try{
     // 저장 직전에 최신본을 다시 읽어 병합합니다. 그 사이 다른 사람이 저장하면 다시 읽고 다시 병합합니다.
@@ -1555,8 +1936,16 @@ async function save(){
         const imgs=meeting.images.map((img,i)=>({file:`images/${i+1}.png`,issue:img.issue||'',title:img.title||'',w:img.w,h:img.h,dataUrl:img.dataUrl}));
         for(const img of imgs)put[`data/${p.year}/${pad(p.month)}/${img.file}`]=S.dataUrlToBytes(img.dataUrl);
         for(const old of await be.list(imageDir(p.year,p.month)))if(!(old in put))remove.push(old);
-        put[path]=json({schema:1,app:'두란노몰 월간 리포트 V6.1',period:{year:p.year,month:p.month},savedAt:now,savedBy:author,
+        put[path]=json({schema:1,app:'두란노몰 월간 리포트 V6.2',period:{year:p.year,month:p.month},savedAt:now,savedBy:author,
           goals,sales,events,meeting:{...meeting,images:imgs.map(({dataUrl,...x})=>x)}});
+      }
+      if(planHas){
+        const pp=PL.path(),remote=await be.readText(pp);
+        if(remote&&!confirmedPlan){let r={};try{r=JSON.parse(remote);}catch(e){}
+          if(r.savedAt&&r.savedAt!==PL.loadedSavedAt()){
+            if(!confirm(`${r.savedBy||'다른 사람'}님이 ${fmtTime(r.savedAt)}에 ${PL.label()}을 저장했습니다.\n지금 화면의 내용으로 덮어쓸까요?`)){toast('저장을 취소했습니다.');return;}
+            confirmedPlan=true;}}
+        put[pp]=json(PL.snapshot(author,now));
       }
       const merged={};
       for(const y of years){
@@ -1567,6 +1956,7 @@ async function save(){
       try{await be.commit({put,remove,message:`${what} 저장 · ${author}`});}
       catch(e){if(e.code==='stale'&&attempt<3)continue;throw e;}
       if(reportHas){loadedSavedAt=now;loadedSavedBy=author;}
+      if(planHas)PL.markSaved(now,author);
       for(const [y,rows] of Object.entries(merged))MO.applySaved(y,rows);
       break;
     }
@@ -1624,7 +2014,9 @@ async function exportDoc(kind,format,button){
   try{
     if(D.isBusy())throw Error('파일 읽기가 끝난 뒤 다운로드해 주세요.');
     let data,name;
-    if(kind==='monthly'){
+    if(kind==='plan'){
+      data={plan:PL.exportData()};const t=data.plan.target;name=`두란노몰_${t.year}년_${t.month}월_이벤트기획`;
+    }else if(kind==='monthly'){
       const snaps=MO.snapshots();if(!snaps.length)throw Error('월별매출 데이터가 없습니다.');
       data={monthly:snaps};name='두란노몰_연도별_월별매출';
     }else{
@@ -1637,7 +2029,7 @@ async function exportDoc(kind,format,button){
       name=`두란노몰_${r.year}년_${r.month}월_${NAMES[kind]}`;
     }
     if(format==='word'){
-      const blob=kind==='monthly'?W.buildMonthly(data.monthly)
+      const blob=kind==='plan'?W.buildPlan(data.plan):kind==='monthly'?W.buildMonthly(data.monthly)
         :kind==='sales'?W.build(data.report,data.events,false)
         :kind==='events'?W.build(data.report,data.events,true)
         :kind==='meeting'?W.build({...data.report,metrics:[]},[],true,data.meeting)
@@ -1652,7 +2044,7 @@ async function exportDoc(kind,format,button){
   }catch(e){toast(e.message);}
   finally{if(button&&format==='pdf'){button.disabled=false;D.render();}}
 }
-for(const [id,kind,format] of [['word','sales','word'],['pdf','sales','pdf'],['eventWord','events','word'],['eventPdf','events','pdf'],['meetingOnlyWord','meeting','word'],['meetingOnlyPdf','meeting','pdf'],['combinedWord','combined','word'],['combinedPdf','combined','pdf'],['monthlyWord','monthly','word'],['monthlyPdf','monthly','pdf']])
+for(const [id,kind,format] of [['word','sales','word'],['pdf','sales','pdf'],['eventWord','events','word'],['eventPdf','events','pdf'],['meetingOnlyWord','meeting','word'],['meetingOnlyPdf','meeting','pdf'],['combinedWord','combined','word'],['combinedPdf','combined','pdf'],['monthlyWord','monthly','word'],['monthlyPdf','monthly','pdf'],['planWord','plan','word'],['planPdf','plan','pdf']])
   $(id).addEventListener('click',e=>exportDoc(kind,format,e.currentTarget));
 
 boot();
