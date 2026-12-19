@@ -180,6 +180,8 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
 .authbox input:focus{border-color:#6c97ce}
 .authbox .err{color:#b03a3a;font-size:12.5px;min-height:18px;margin-top:10px}
 .authbox .btn{width:100%;margin-top:8px;padding:13px}
+#diag .verdict{background:#f2f7ff;border:1px solid #c9dbf3;border-radius:9px;padding:11px 13px;font-weight:800;font-size:13px;color:#1e477b;margin-bottom:10px;line-height:1.6}
+#diag textarea{width:100%;height:120px;margin-top:10px;font-size:11.5px;border:1px solid #d6dfea;border-radius:8px;padding:8px;color:#425a76}
 .busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;z-index:60;font-weight:800;color:#24496f;font-size:14px}
 .busy.show{display:flex}
 /* PDF 보고서 */
@@ -208,10 +210,11 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
 <body>
 <div class="topbar"><div class="inner">
  <div class="brand">D</div>
- <div><div class="brandtxt">두란노몰 매출관리</div><div class="brandsub">주간 매출 진행 현황 · 전년 동월 비교</div></div>
+ <div><div class="brandtxt">두란노몰 매출관리</div><div class="brandsub">주간 매출 진행 현황 · 전년 동월 비교 · <span id="verTop"></span></div></div>
  <div class="topright">
   <span class="pill" id="modePill"></span>
   <span class="pill" id="userPill" style="display:none"></span>
+  <button class="topbtn" id="diagBtn" type="button">연결 진단</button>
   <button class="topbtn" id="reloadBtn" type="button">새로고침</button>
   <button class="topbtn" id="logoutBtn" type="button">로그아웃</button>
  </div>
@@ -275,6 +278,12 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
  <div class="err" id="authErr"></div>
  <button class="btn dark" type="submit" id="authBtn">확인</button>
 </form></div>
+<div class="authwrap" id="diag"><div class="authbox" style="max-width:720px">
+ <h2>깃허브 연결 진단</h2>
+ <p>저장소 접근 → 브랜치 → 읽기 → 쓰기 순서로 확인합니다. 쓰기 시험은 <b>daily-sales/_check.json</b> 같은 작은 확인용 파일을 만듭니다(매출 자료 아님).</p>
+ <div id="diagBody"></div>
+ <div class="checkfoot"><button class="btn outline" id="diagCopy" type="button">결과 복사</button><button class="btn dark" id="diagClose" type="button" style="width:auto;margin-top:0">닫기</button></div>
+</div></div>
 <div class="busy" id="busy"><span id="busyText">불러오는 중...</span></div>
 <div id="pdfHost"></div>
 
@@ -283,7 +292,7 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
 'use strict';
 /* ===== 설정 ===== */
 const MODE='github';                 // 'github' = 깃허브 저장, 'test' = 이 브라우저에만 저장
-const VERSION='주간 진행 현황 V1.2';
+const VERSION='주간 진행 현황 V1.3';
 const GH={owner:'durannomall',repo:'duranno-report-data',branch:'main',dir:'daily-sales'};
 const COUPANG='쿠팡(로켓배송)';
 const LS_TOKEN='duranno_daily_token',LS_USER='duranno_daily_user',LS_TEST='duranno_daily_test_';
@@ -321,7 +330,8 @@ function b64enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;
 function b64dec(b64){const s=atob(b64.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}
 const emptyMonth=ym=>({version:1,month:ym,days:{},uploads:[]});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function ghMsg(res){try{const j=await res.json();return j&&j.message?String(j.message):''}catch(e){return ''}}
+async function ghInfo(res){const ct=res.headers.get('content-type')||'',rid=res.headers.get('x-github-request-id')||'';let t='';try{t=await res.text()}catch(e){}let msg='';try{msg=String(JSON.parse(t).message||'')}catch(e){msg=t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,90)}return {msg,rid,ct,isGh:!!rid||/json/.test(ct)}}
+async function ghMsg(res){const i=await ghInfo(res);return i.msg+(i.isGh?'':' [깃허브 응답 아님: 회사망·보안 프로그램 차단 가능성]')}
 let branchChecked=false;
 async function ensureBranch(){
  if(MODE==='test'||branchChecked)return;
@@ -511,7 +521,7 @@ async function savePending(){
   const target=Object.keys(byMonth).length===1&&parseYm(latest)[0]<now.getFullYear()?ymOf(ly+1,lm):latest;
   state.pending=null;renderCheck();state.ym=target;state.week=null;syncMonthUI();await loadMonth();
   toast(`저장했습니다. (${Object.keys(byMonth).map(m=>`${+m.slice(0,4)}년 ${+m.slice(5)}월`).join(', ')})`);
- }catch(e){console.error(e);if(e instanceof AuthError)return showAuth(e.message);toast('저장하지 못했습니다: '+esc(e.message)+'<br><small>같은 화면에서 다시 \'깃허브에 저장\'을 눌러 보시고, 계속 안 되면 이 문구를 그대로 알려 주세요.</small>',true,0)}
+ }catch(e){console.error(e);if(e instanceof AuthError)return showAuth(e.message);toast('저장하지 못했습니다: '+esc(e.message)+'<br><small>오른쪽 위 <b>연결 진단</b>을 누르면 어디서 막히는지 확인할 수 있습니다.</small>',true,0)}
  finally{busy(false)}
 }
 
@@ -661,6 +671,43 @@ async function downloadPdf(){
  finally{busy(false);host.innerHTML=''}
 }
 
+
+/* ===== 연결 진단 ===== */
+async function probe(label,path,opt={}){
+ const t0=performance.now();
+ try{const res=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Authorization':'Bearer '+auth.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  const ct=res.headers.get('content-type')||'',rid=res.headers.get('x-github-request-id')||'';const text=await res.text();let json=null;try{json=JSON.parse(text)}catch(e){}
+  return {label,status:res.status,ok:res.ok,rid,ct,ms:Math.round(performance.now()-t0),json,msg:json&&json.message?json.message:text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120)}}
+ catch(e){return {label,status:'연결 실패',ok:false,rid:'',ct:'',ms:Math.round(performance.now()-t0),json:null,msg:String(e.message||e)}}
+}
+async function runDiag(){
+ const out=[];const R=`/repos/${GH.owner}/${GH.repo}`;
+ const box=$('diagBody');box.innerHTML='<div class="empty">진단 중입니다... (10초 정도 걸립니다)</div>';$('diag').classList.add('show');
+ const a=await probe('① 저장소 접근',R);out.push(a);
+ const br=a.json&&a.json.default_branch||GH.branch;
+ if(a.json){a.note=`기본 브랜치: ${br} · 비공개: ${a.json.private?'예':'아니오'}`+(a.json.permissions?` · 쓰기 권한: ${a.json.permissions.push?'있음':'없음'}`:'')}
+ const b=await probe('② 브랜치 확인',`${R}/branches/${encodeURIComponent(br)}`);if(b.json&&b.json.name)b.note=`보호 브랜치: ${b.json.protected?'예':'아니오'}`;out.push(b);
+ const c=await probe('③ 기존 월간 리포트 데이터 읽기',`${R}/contents/data?ref=${encodeURIComponent(br)}`);if(Array.isArray(c.json))c.note=`data 폴더 항목 ${c.json.length}개`;out.push(c);
+ const content=b64enc(JSON.stringify({check:'연결 진단',by:auth.user,at:new Date().toISOString()},null,1));
+ const ex=await probe('(기존 확인 파일 조회)',`${R}/contents/${GH.dir}/_check.json?ref=${encodeURIComponent(br)}&t=${Date.now()}`);
+ const d=await probe('④ 쓰기 시험 (일반 방식)',`${R}/contents/${GH.dir}/_check.json`,{method:'PUT',body:JSON.stringify({message:`daily-sales connection check (${auth.user})`,content,branch:br,...(ex.ok&&ex.json&&ex.json.sha?{sha:ex.json.sha}:{})})});out.push(d);
+ if(!d.ok){
+  const e=await probe('⑤ 쓰기 시험 (짧은 영문 메시지)',`${R}/contents/${GH.dir}/_check2.json`,{method:'PUT',body:JSON.stringify({message:'check',content:b64enc('{}'),branch:br})});out.push(e);
+  try{GH.branch=br;await Store.gitWrite(`${GH.dir}/_check3.json`,'{"check":"git"}','daily-sales git data check');out.push({label:'⑥ 쓰기 시험 (예비 방식)',status:'성공',ok:true,rid:'-',ct:'',ms:0,msg:''})}
+  catch(err){out.push({label:'⑥ 쓰기 시험 (예비 방식)',status:'실패',ok:false,rid:'',ct:'',ms:0,msg:String(err.message||err)})}
+ }
+ const lines=[`[연결 진단] ${VERSION} · ${new Date().toLocaleString('ko-KR')} · 저장소 ${GH.owner}/${GH.repo}`,...out.map(r=>`${r.label}: ${r.status}${r.rid?' (깃허브 요청번호 있음)':r.status==='성공'?'':' (깃허브 요청번호 없음)'}${r.note?' · '+r.note:''}${r.ok?'':' · '+(r.msg||'').slice(0,120)}`)];
+ let verdict='';
+ const w=out.find(r=>r.label.startsWith('④'));
+ if(!a.ok)verdict=a.status===401?'보안 코드가 맞지 않거나 만료되었습니다.':a.status===404?'보안 코드에 이 저장소 권한이 없거나 저장소 이름이 다릅니다.':'저장소에 접속하지 못했습니다.';
+ else if(w&&w.ok)verdict='쓰기까지 정상입니다. 지금 다시 \'깃허브에 저장\'을 눌러 보세요.';
+ else if(w&&!w.rid&&!/json/.test(w.ct))verdict='쓰기 요청이 깃허브에 닿기 전에 막힌 것으로 보입니다. 회사 네트워크나 보안 프로그램이 깃허브로 올리는 것을 막고 있을 수 있습니다.';
+ else if(w&&(w.status===403||w.status===404))verdict='보안 코드에 쓰기 권한(Contents: Read and write)이 없습니다.';
+ else verdict='깃허브가 쓰기를 거부했습니다. 아래 결과를 그대로 보내 주세요.';
+ lines.push('판단: '+verdict);
+ box.innerHTML=`<div class="verdict">${esc(verdict)}</div><table class="mini">${out.map(r=>`<tr><td>${esc(r.label)}</td><td><span class="badge ${r.ok?'ok':'err'}">${esc(r.status)}</span></td><td class="raw">${esc([r.note,r.ok?'':r.msg,r.rid?'':'깃허브 요청번호 없음'].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table><textarea id="diagText" readonly>${esc(lines.join('\n'))}</textarea>`;
+}
+
 /* ===== 불러오기 · 인증 ===== */
 async function loadMonth(){
  const [y,m]=parseYm(state.ym);busy(true,'데이터 불러오는 중...');
@@ -693,7 +740,7 @@ async function submitAuth(e){
 function updateTop(){
  $('modePill').textContent=MODE==='test'?'테스트 모드 · 브라우저 저장':`깃허브 저장 · ${GH.repo}`;$('modePill').classList.toggle('test',MODE==='test');
  $('userPill').style.display=auth.user?'':'none';$('userPill').textContent=auth.user?auth.user+' 님':'';
- $('testBanner').style.display=MODE==='test'?'block':'none';$('verLabel').textContent=VERSION;
+ $('testBanner').style.display=MODE==='test'?'block':'none';$('verLabel').textContent=VERSION;$('verTop').textContent=VERSION.replace('주간 진행 현황 ','');
 }
 
 /* ===== 이벤트 ===== */
@@ -711,6 +758,9 @@ $('weekTable').onclick=e=>{const tr=e.target.closest('tr[data-w]');if(tr){state.
 $('metricTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){state.metric=b.dataset.m;render()}};
 $('pdfBtn').onclick=downloadPdf;
 $('reloadBtn').onclick=()=>loadMonth();
+$('diagBtn').onclick=()=>{if(MODE==='test'){toast('테스트 모드에서는 깃허브 진단을 하지 않습니다.');return}runDiag()};
+$('diagClose').onclick=()=>$('diag').classList.remove('show');
+$('diagCopy').onclick=async()=>{const t=$('diagText');if(!t)return;try{await navigator.clipboard.writeText(t.value);toast('진단 결과를 복사했습니다. 대화창에 붙여 넣어 주세요.')}catch(e){t.select();document.execCommand('copy')}};
 $('logoutBtn').onclick=()=>{if(!confirm('이 브라우저에 저장된 보안 코드를 지우고 로그아웃할까요?'))return;localStorage.removeItem(LS_TOKEN);auth.token='';showAuth()};
 $('authForm').onsubmit=submitAuth;
 if(MODE==='test')$('clearTest').onclick=()=>{if(!confirm('이 브라우저에 저장된 테스트 데이터를 모두 지울까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith(LS_TEST)).forEach(k=>localStorage.removeItem(k));loadMonth();toast('테스트 데이터를 지웠습니다.')};
