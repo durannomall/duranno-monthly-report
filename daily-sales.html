@@ -283,7 +283,7 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
 'use strict';
 /* ===== 설정 ===== */
 const MODE='github';                 // 'github' = 깃허브 저장, 'test' = 이 브라우저에만 저장
-const VERSION='주간 진행 현황 V1.1';
+const VERSION='주간 진행 현황 V1.2';
 const GH={owner:'durannomall',repo:'duranno-report-data',branch:'main',dir:'daily-sales'};
 const COUPANG='쿠팡(로켓배송)';
 const LS_TOKEN='duranno_daily_token',LS_USER='duranno_daily_user',LS_TEST='duranno_daily_test_';
@@ -320,30 +320,66 @@ async function gh(path,opt={}){
 function b64enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 function b64dec(b64){const s=atob(b64.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}
 const emptyMonth=ym=>({version:1,month:ym,days:{},uploads:[]});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ghMsg(res){try{const j=await res.json();return j&&j.message?String(j.message):''}catch(e){return ''}}
+let branchChecked=false;
+async function ensureBranch(){
+ if(MODE==='test'||branchChecked)return;
+ try{const res=await gh(`/repos/${GH.owner}/${GH.repo}`);if(res.ok){const j=await res.json();if(j.default_branch)GH.branch=j.default_branch;branchChecked=true}}catch(e){if(e instanceof AuthError)throw e}
+}
 const Store={
  async load(ym){
   if(MODE==='test'){const s=localStorage.getItem(LS_TEST+ym);return {data:s?JSON.parse(s):emptyMonth(ym),sha:null}}
-  const res=await gh(`/repos/${GH.owner}/${GH.repo}/contents/${ghPath(ym)}?ref=${GH.branch}`);
+  await ensureBranch();
+  const res=await gh(`/repos/${GH.owner}/${GH.repo}/contents/${ghPath(ym)}?ref=${encodeURIComponent(GH.branch)}&t=${Date.now()}`);
   if(res.status===404)return {data:emptyMonth(ym),sha:null};
-  if(!res.ok)throw new Error(`깃허브 읽기 실패 (${res.status})`);
+  if(!res.ok)throw new Error(`깃허브 읽기 실패 (${res.status}) ${await ghMsg(res)}`);
   const j=await res.json();let txt;
   if(j.content)txt=b64dec(j.content);
   else{const r2=await gh(`/repos/${GH.owner}/${GH.repo}/git/blobs/${j.sha}`);txt=b64dec((await r2.json()).content)}
   return {data:JSON.parse(txt),sha:j.sha};
  },
+ // 깃허브가 오류를 돌려줬어도 실제로는 저장됐는지 확인
+ async landed(ym,stamp){try{const {data}=await this.load(ym);return data.saveId===stamp}catch(e){return false}},
+ // 예비 저장 방식 (Git Data API: blob → tree → commit → ref)
+ async gitWrite(path,content,message){
+  const base=`/repos/${GH.owner}/${GH.repo}/git`;
+  const step=async(res,label)=>{if(!res.ok)throw new Error(`${label} ${res.status} ${await ghMsg(res)}`);return res.json()};
+  const ref=await step(await gh(`${base}/ref/heads/${encodeURIComponent(GH.branch)}`),'ref');
+  const parent=ref.object.sha;
+  const commit=await step(await gh(`${base}/commits/${parent}`),'commit');
+  const blob=await step(await gh(`${base}/blobs`,{method:'POST',body:JSON.stringify({content:b64enc(content),encoding:'base64'})}),'blob');
+  const tree=await step(await gh(`${base}/trees`,{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree:[{path,mode:'100644',type:'blob',sha:blob.sha}]})}),'tree');
+  const nc=await step(await gh(`${base}/commits`,{method:'POST',body:JSON.stringify({message,tree:tree.sha,parents:[parent]})}),'new commit');
+  await step(await gh(`${base}/refs/heads/${encodeURIComponent(GH.branch)}`,{method:'PATCH',body:JSON.stringify({sha:nc.sha,force:false})}),'update ref');
+ },
  async update(ym,mutate,message){
-  for(let attempt=0;attempt<4;attempt++){
+  if(MODE==='test'){const {data}=await this.load(ym);mutate(data);data.updatedAt=new Date().toISOString();data.updatedBy=auth.user;localStorage.setItem(LS_TEST+ym,JSON.stringify(data));return data}
+  await ensureBranch();
+  const path=ghPath(ym);let lastErr='';
+  for(let attempt=0;attempt<5;attempt++){
+   if(attempt)await sleep(1200*attempt);
    const {data,sha}=await this.load(ym);
-   mutate(data);data.updatedAt=new Date().toISOString();data.updatedBy=auth.user;
-   if(MODE==='test'){localStorage.setItem(LS_TEST+ym,JSON.stringify(data));return data}
-   const body={message,content:b64enc(JSON.stringify(data,null,1)),branch:GH.branch};if(sha)body.sha=sha;
-   const res=await gh(`/repos/${GH.owner}/${GH.repo}/contents/${ghPath(ym)}`,{method:'PUT',body:JSON.stringify(body)});
+   mutate(data);data.updatedAt=new Date().toISOString();data.updatedBy=auth.user;data.saveId=data.updatedAt+'-'+Math.random().toString(36).slice(2,8);
+   const content=JSON.stringify(data,null,1);
+   const body={message,content:b64enc(content),branch:GH.branch};if(sha)body.sha=sha;
+   let res;
+   try{res=await gh(`/repos/${GH.owner}/${GH.repo}/contents/${path}`,{method:'PUT',body:JSON.stringify(body)})}
+   catch(e){if(e instanceof AuthError)throw e;lastErr='인터넷 연결 오류';continue}
    if(res.ok)return data;
-   if(res.status===409||res.status===422){await new Promise(r=>setTimeout(r,700*(attempt+1)));continue}
-   if(res.status===403||res.status===404)throw new Error('저장 권한이 없습니다. 보안 코드에 데이터 저장소 쓰기 권한(Contents: Read and write)이 있는지 확인해 주세요.');
-   throw new Error(`깃허브 저장 실패 (${res.status})`);
+   const msg=await ghMsg(res);console.warn('GitHub PUT',res.status,msg);
+   if(res.status===403||res.status===404)throw new Error(`저장 권한이 없습니다(${res.status} ${msg}). 보안 코드에 ${GH.repo} 저장소 쓰기 권한(Contents: Read and write)이 있는지 확인해 주세요.`);
+   lastErr=`${res.status}${msg?' '+msg:''}`;
+   if(res.status>=500){
+    await sleep(1500);
+    if(await this.landed(ym,data.saveId))return data;
+    if(attempt>=1){try{await this.gitWrite(path,content,message);return data}catch(e){console.warn('git data write',e);if(e instanceof AuthError)throw e;lastErr+=` / 예비 저장: ${e.message}`;if(await this.landed(ym,data.saveId))return data}}
+    continue;
+   }
+   if(res.status===409||res.status===422)continue;
+   throw new Error(`깃허브 저장 실패 (${lastErr})`);
   }
-  throw new Error('다른 사람이 동시에 저장하고 있어 저장하지 못했습니다. 잠시 후 다시 저장해 주세요.');
+  throw new Error(`깃허브 저장 실패 (${lastErr}). 다섯 번 다시 시도했지만 저장되지 않았습니다.`);
  }
 };
 
@@ -475,7 +511,7 @@ async function savePending(){
   const target=Object.keys(byMonth).length===1&&parseYm(latest)[0]<now.getFullYear()?ymOf(ly+1,lm):latest;
   state.pending=null;renderCheck();state.ym=target;state.week=null;syncMonthUI();await loadMonth();
   toast(`저장했습니다. (${Object.keys(byMonth).map(m=>`${+m.slice(0,4)}년 ${+m.slice(5)}월`).join(', ')})`);
- }catch(e){console.error(e);if(e instanceof AuthError)return showAuth(e.message);toast('저장하지 못했습니다: '+esc(e.message),true,0)}
+ }catch(e){console.error(e);if(e instanceof AuthError)return showAuth(e.message);toast('저장하지 못했습니다: '+esc(e.message)+'<br><small>같은 화면에서 다시 \'깃허브에 저장\'을 눌러 보시고, 계속 안 되면 이 문구를 그대로 알려 주세요.</small>',true,0)}
  finally{busy(false)}
 }
 
@@ -646,6 +682,7 @@ async function submitAuth(e){
   try{auth.token=code;const res=await gh(`/repos/${GH.owner}/${GH.repo}`);
    if(res.status===404){$('authErr').textContent='데이터 저장소를 찾을 수 없거나 이 코드에 권한이 없습니다.';auth.token='';return}
    if(!res.ok){$('authErr').textContent=`확인 실패 (${res.status}). 잠시 후 다시 시도해 주세요.`;auth.token='';return}
+   try{const j=await res.json();if(j.default_branch){GH.branch=j.default_branch;branchChecked=true}}catch(_){}
   }catch(err){auth.token='';$('authErr').textContent=err instanceof AuthError?'보안 코드가 맞지 않습니다.':'인터넷 연결을 확인해 주세요.';return}
   finally{$('authBtn').disabled=false}
   localStorage.setItem(LS_TOKEN,code);
