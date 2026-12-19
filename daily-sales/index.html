@@ -81,7 +81,7 @@ try{const results=[];for(const f of e.target.files)results.push(await parseFile(
 els('month').addEventListener('change',render);els('kind').addEventListener('change',render);
 els('exportJson').addEventListener('click',()=>download('duranno-sales-history-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(db,null,2),'application/json'));
 els('importButton').addEventListener('click',()=>els('importJson').click());
-els('importJson').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||!incoming.days||typeof incoming.days!=='object')throw Error('데이터 형식 오류');
+els('importJson').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(incoming&&incoming.schema===2&&incoming.records&&!incoming.days){const migrated={};for(const [d,v] of Object.entries(incoming.records)){const all=Number(v.total||0),coupang=Number(v.coup||0);migrated[d]={all,self:all-coupang,coupang,source:'2025년 백업 이관'}}incoming.days=migrated;incoming.holidays=incoming.customHolidays||{}}if(!incoming||!incoming.days||typeof incoming.days!=='object')throw Error('데이터 형식 오류');
 if(!confirm('기존 기록에 백업 날짜별 매출을 병합하시겠습니까? 겹치는 날짜는 백업 값으로 교체합니다.'))return;
 Object.assign(db.days,incoming.days);Object.assign(db.holidays,incoming.holidays||{});save();render()}catch(err){status('백업 오류: '+err.message)}finally{e.target.value=''}});
 els('clear').addEventListener('click',()=>{if(confirm('주의: 저장된 모든 연도별 집계 데이터를 삭제합니다. 복구할 수 없습니다. 계속할까요?')){db={version:3,days:{},holidays:{}};save();render()}});
