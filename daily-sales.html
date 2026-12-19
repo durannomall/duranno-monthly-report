@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두란노몰 주간 매출 진행 현황</title>
+<style>
+:root{--ink:#172b46;--sub:#62728a;--border:#e1e7ef;--bg:#f3f6fa;--blue:#2563eb;--cur:#3f7edb;--prev:#b9c7d6;--teal:#098d81;--orange:#d97721;--green:#05855d;--red:#c64b4b;--shadow:0 10px 30px rgba(27,44,67,.05)}
+*{box-sizing:border-box}
+html{font-family:Pretendard,'Noto Sans KR','Malgun Gothic',Arial,sans-serif;color:var(--ink);background:var(--bg)}
+body{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+.topbar{background:#10253f;color:#fff}
+.topbar .inner{max-width:1480px;margin:auto;padding:16px 28px;display:flex;gap:14px;align-items:center}
+.brand{height:40px;width:40px;display:grid;place-items:center;background:#1d416c;border:1px solid #3b628c;border-radius:11px;font-weight:900}
+.brandtxt{font-weight:800;font-size:17px;letter-spacing:-.4px}
+.brandsub{font-size:12px;color:#9eb4cf;margin-top:3px}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{padding:6px 11px;border-radius:50px;background:#224361;color:#bbdbff;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.test{background:#7a4b0c;color:#ffe2b8}
+.topbtn{background:transparent;border:1px solid #3b5878;color:#cfe0f5;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700}
+.topbtn:hover{background:#1b3657}
+.app{max-width:1480px;margin:0 auto;padding:0 28px 56px}
+.testbanner{background:#fff6e8;border:1px solid #f1d3a6;color:#8a5313;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-top:18px;line-height:1.6}
+.mainheading{display:flex;align-items:flex-end;gap:20px;justify-content:space-between;padding:28px 0 18px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:900;color:#197c9a;letter-spacing:1.3px;margin-bottom:8px}
+.mainheading h1{font-size:26px;line-height:1.25;margin:0;font-weight:850;letter-spacing:-1px}
+.desc{margin:9px 0 0;color:var(--sub);font-size:13px}
+.headtools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.monthnav{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--border);padding:6px;border-radius:12px;box-shadow:var(--shadow)}
+.monthnav button{border:0;background:#f0f4f9;color:#38506d;border-radius:8px;width:34px;height:34px;font-weight:900}
+.monthnav select{border:0;background:#fff;font-weight:800;color:#173351;padding:6px 2px;outline:none}
+.btn{border:0;border-radius:9px;font-weight:750;padding:11px 16px;white-space:nowrap;font-size:13px}
+.btn.dark{background:#1b3859;color:#fff}
+.btn.bright{background:#edf4fd;color:#204f84}
+.btn.outline{background:#fff;border:1px solid #ccd8e7;color:#435a73}
+.btn.green{background:#05855d;color:#fff}
+.btn:hover{filter:brightness(.96)}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.upload{padding:20px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between;border:1px dashed #b4c3d7;transition:.15s}
+.upload.drag{border-color:var(--blue);background:#f2f7ff}
+.upload h3{margin:0;font-size:15.5px;letter-spacing:-.3px}
+.upload p{margin:8px 0 0;font-size:12.5px;color:#64768b;line-height:1.65}
+.notices{margin-top:10px;color:#5f7490;font-size:12px;line-height:1.6}
+.toast{display:none;padding:12px 14px;margin-top:12px;border-radius:9px;border:1px solid #b8cfeb;background:#ebf4ff;color:#21558a;font-size:13px;line-height:1.6}
+.toast.error{background:#fff1f1;border-color:#f2bbbb;color:#ab3b3b}
+.check{margin-top:14px;padding:18px 20px}
+.check h3{margin:0 0 4px;font-size:15px}
+.check .lead{font-size:12.5px;color:var(--sub);margin:0 0 12px}
+.fileres{border:1px solid #e6ecf3;border-radius:11px;padding:14px 16px;margin-top:10px}
+.fileres .fname{font-weight:800;font-size:13.5px;word-break:break-all}
+.fileres .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:#4d6079;margin-top:8px}
+.fileres .meta b{color:var(--ink)}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 8px}
+.badge.ok{background:#e5f6ef;color:#05714f}
+.badge.warn{background:#fff1e0;color:#a35a0b}
+.badge.err{background:#ffeaea;color:#b03a3a}
+.badge.info{background:#eaf2fd;color:#2a5d98}
+details.sub{margin-top:8px;font-size:12px}
+details.sub summary{cursor:pointer;color:#33608e;font-weight:700}
+.mini{border-collapse:collapse;width:100%;margin-top:6px;font-size:11.5px}
+.mini th,.mini td{border-bottom:1px solid #eef2f6;padding:6px 8px;text-align:left;white-space:nowrap}
+.mini th{background:#f6f8fb;color:#5d7088}
+.mini td.r{text-align:right;font-variant-numeric:tabular-nums}
+.mini .raw{white-space:normal;color:#6b7d92;max-width:520px;word-break:break-all}
+.checkfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;align-items:center;flex-wrap:wrap}
+.checkfoot .note{font-size:12px;color:var(--sub);margin-right:auto}
+.sectitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 13px;flex-wrap:wrap}
+.sectitle h2{font-size:17px;letter-spacing:-.5px;margin:0}
+.caption{font-size:12px;color:var(--sub)}
+.weekchips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid #cfd9e7;padding:8px 12px;border-radius:9px;background:#fff;font-size:12.5px;color:#344862;font-weight:700}
+.chip small{display:block;font-weight:600;color:#7a8ba0;font-size:11px;margin-top:2px}
+.chip.active{border-color:#6c97ce;background:#eaf3ff;color:#174c8f}
+.chip.nodata{color:#9aa8b8}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kpi{padding:20px 22px 18px;position:relative;overflow:hidden}
+.kpi:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.kpi.coup:before{background:var(--orange)}
+.kpi.own:before{background:var(--teal)}
+.kpi .label{font-size:13px;font-weight:850;color:#526781}
+.kpi .money{margin:10px 0 2px;font-size:27px;letter-spacing:-.8px;font-weight:850;white-space:nowrap}
+.kpi .money small{font-size:14px;color:#6b7d92;font-weight:650;margin-left:3px}
+.kpi .cumnote{font-size:12px;color:#6b7d92}
+.prog{margin:14px 0 6px;position:relative;height:12px;border-radius:7px;background:#edf1f6}
+.prog .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--cur)}
+.kpi.coup .prog .fill{background:var(--orange)}
+.kpi.own .prog .fill{background:var(--teal)}
+.prog .mark{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#384b63;border-radius:2px}
+.progtxt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#55687f;flex-wrap:wrap}
+.progtxt b{color:var(--ink)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#5b6e86;margin-top:9px}
+.kv b{color:var(--ink);font-variant-numeric:tabular-nums}
+.weekbox{margin-top:13px;padding-top:12px;border-top:1px solid #edf1f5}
+.weekbox .wt{font-size:12px;font-weight:850;color:#33506f;margin-bottom:2px}
+.pos{color:var(--green)!important}
+.neg{color:var(--red)!important}
+.muted{color:#9aa8b8!important}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartcard{padding:18px 18px 8px}
+.chartcard h3{margin:0;font-size:15px}
+.chartcard p{font-size:12px;color:var(--sub);margin:5px 0 0}
+.legend{font-size:12px;color:#6d7f92;display:flex;gap:16px;align-items:center;padding:12px 4px 4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chartcard svg{display:block;width:100%;height:auto}
+.svgaxis{font-size:10px;fill:#8b9cb1}
+.svgval{font-size:9.5px;fill:#4c6079;font-weight:700}
+.tabs{display:inline-flex;gap:5px;border-radius:9px;background:#e9eef5;padding:4px}
+.tabs button{border:0;background:transparent;color:#67768a;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:750}
+.tabs button.active{background:#fff;color:#1e477b;box-shadow:0 2px 6px rgba(20,44,74,.1)}
+.tablecard{overflow:hidden}
+.table-scroll{overflow-x:auto}
+table.main{border-collapse:collapse;width:100%;font-size:12.5px;min-width:1180px}
+table.main th{background:#f5f8fc;color:#5b6f88;font-size:11.5px;padding:10px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #e2e9f2}
+table.main thead tr.grp th{text-align:center;font-size:12px;border-bottom:1px solid #d7e2f0}
+table.main thead tr.grp th.c{background:#e9f2ff;color:#1e5caa}
+table.main thead tr.grp th.p{background:#eef1f5;color:#5f7288}
+table.main thead tr.grp th.d{background:#e7f4f0;color:#206e61}
+table.main td{padding:10px;text-align:right;border-bottom:1px solid #eff2f6;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.main th:first-child,table.main td:first-child{text-align:left}
+table.main td.period{color:#6a7d94;font-size:11.5px}
+table.main tbody tr{cursor:pointer}
+table.main tbody tr:hover{background:#f7fbff}
+table.main tbody tr.sel{background:#eef5ff}
+table.main tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+table.main tfoot td{background:#f5f8fc;border-top:2px solid #c9d8ea;font-weight:850;padding:13px 10px}
+.tablefoot{padding:12px 18px;color:#6f8094;background:#fbfcfe;font-size:11.5px;line-height:1.7;border-top:1px solid #edf1f5}
+.daily{padding:4px 14px 14px}
+.daily h4{margin:4px 0 8px;font-size:13px}
+table.day{border-collapse:collapse;width:100%;font-size:12px}
+table.day th,table.day td{padding:7px 9px;text-align:right;border-bottom:1px solid #eff2f6;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.day th{background:#f6f8fb;color:#60738b;font-size:11.5px}
+table.day th:first-child,table.day td:first-child{text-align:left}
+table.day tr.wk td{background:#f3f6fa;font-weight:800;color:#3b5576;font-size:11.5px}
+table.dcmp{border-collapse:collapse;width:100%;font-size:12.5px;min-width:980px}
+table.dcmp th,table.dcmp td{padding:7px 10px;text-align:right;border-bottom:1px solid #eff2f6;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.dcmp th{font-size:11.5px;color:#5b6f88;background:#f6f8fb}
+table.dcmp tr.g th{text-align:center;font-size:12px;border-bottom:1px solid #dde5ef}
+table.dcmp tr.g th.gt{background:#e9f2ff;color:#1e5caa}
+table.dcmp tr.g th.gc{background:#fdf0e3;color:#b0600f}
+table.dcmp tr.g th.go{background:#e4f4f1;color:#0a6f66}
+table.dcmp th:first-child,table.dcmp td.dw{text-align:center}
+table.dcmp td.dt{text-align:center;width:74px}
+table.dcmp td.dw{width:54px}
+table.dcmp td:nth-child(3),table.dcmp td:nth-child(5),table.dcmp td:nth-child(7){border-right:1px solid #e3e9f1}
+table.dcmp tr.s th:nth-child(2),table.dcmp tr.s th:nth-child(4),table.dcmp tr.s th:nth-child(6){border-right:1px solid #e3e9f1}
+table.dcmp tr.wk td{background:#f3f6fa;font-weight:800;border-top:1px solid #dbe3ee}
+table.dcmp tr.wk td:first-child{text-align:left;color:#2d4767}
+table.dcmp tfoot td{background:#eaf0f7;font-weight:850;border-top:2px solid #c9d8ea;padding:11px 10px}
+table.dcmp tfoot td:first-child{text-align:left}
+.cy{color:#1d5fc4!important}
+.py{color:#6f7f92!important}
+table.dcmp td.cy{font-weight:700}
+table.dcmp td.na{color:#c0cad6!important;font-weight:400}
+.wkp{font-weight:600;font-size:11.5px;margin-left:8px}
+.dnote{font-size:11.5px;color:#6f8094;margin-top:10px;line-height:1.6}
+.rep table.dcmp{min-width:0;font-size:10px}
+.rep table.dcmp th,.rep table.dcmp td{padding:3px 6px}
+.collapse{margin-top:14px}
+.collapse>summary{list-style:none;cursor:pointer;padding:16px 20px;font-weight:800;font-size:14.5px;display:flex;justify-content:space-between}
+.collapse>summary::-webkit-details-marker{display:none}
+.collapse>summary:after{content:'펼치기 ▾';font-size:12px;color:#4f6f95}
+.collapse[open]>summary:after{content:'접기 ▴'}
+.loglist{padding:0 20px 16px}
+.rulepanel{padding:18px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rulepanel h4{font-size:12.5px;color:#28567e;margin:0 0 7px}
+.rulepanel p{font-size:12px;color:#677c94;margin:0;line-height:1.8}
+.footer{font-size:11px;color:#91a0b2;margin:24px 0 0;text-align:right}
+.empty{padding:26px;text-align:center;color:#8193a8;font-size:13px}
+/* 인증 화면 */
+.authwrap{position:fixed;inset:0;background:rgba(16,37,63,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.authwrap.show{display:flex}
+.authbox{background:#fff;border-radius:16px;max-width:430px;width:100%;padding:28px 28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.authbox h2{margin:0 0 6px;font-size:19px}
+.authbox p{margin:0 0 16px;color:#5f7288;font-size:13px;line-height:1.65}
+.authbox label{display:block;font-size:12.5px;font-weight:800;color:#3b5070;margin:12px 0 6px}
+.authbox input{width:100%;border:1px solid #cdd8e6;border-radius:9px;padding:11px 12px;outline:none}
+.authbox input:focus{border-color:#6c97ce}
+.authbox .err{color:#b03a3a;font-size:12.5px;min-height:18px;margin-top:10px}
+.authbox .btn{width:100%;margin-top:8px;padding:13px}
+#diag .verdict{background:#f2f7ff;border:1px solid #c9dbf3;border-radius:9px;padding:11px 13px;font-weight:800;font-size:13px;color:#1e477b;margin-bottom:10px;line-height:1.6}
+#diag textarea{width:100%;height:120px;margin-top:10px;font-size:11.5px;border:1px solid #d6dfea;border-radius:8px;padding:8px;color:#425a76}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;z-index:60;font-weight:800;color:#24496f;font-size:14px}
+.busy.show{display:flex}
+/* PDF 보고서 */
+#pdfHost{position:absolute;left:0;top:0;width:1040px;z-index:-1;pointer-events:none}
+.rep{width:1040px;background:#fff;color:#172b46;padding:26px 30px;font-size:12px}
+.rep h1{font-size:21px;margin:0 0 4px;letter-spacing:-.6px}
+.rep .rsub{color:#5f7288;font-size:12px;margin-bottom:16px}
+.rep h2{font-size:13.5px;margin:14px 0 7px;color:#1e477b}
+.rep table{border-collapse:collapse;width:100%;font-size:10.5px}
+.rep svg{display:block;width:100%;height:auto}
+.rep th,.rep td{border:1px solid #dfe6ef;padding:4px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rep th{background:#f1f5fa;color:#43597a}
+.rep th:first-child,.rep td:first-child{text-align:left}
+.rep tr{page-break-inside:avoid}
+.rep .rcharts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rep .rcharts>div{border:1px solid #e1e7ef;border-radius:10px;padding:10px}
+.rep .rcharts h3{font-size:12.5px;margin:0 0 4px}
+.rep .pb{page-break-before:always}
+.rep .rnote{color:#6f8094;font-size:10.5px;margin-top:8px;line-height:1.6}
+.rep .daily2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media print{body.printing>*:not(#pdfHost){display:none!important}body.printing #pdfHost{position:static;z-index:auto}}
+@media(max-width:1100px){.charts{grid-template-columns:1fr}.daily{grid-template-columns:1fr}}
+@media(max-width:900px){.kpis{grid-template-columns:1fr}.rulepanel{grid-template-columns:1fr}.app{padding:0 14px 40px}.topbar .inner{padding:14px}.upload{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="inner">
+ <div class="brand">D</div>
+ <div><div class="brandtxt">두란노몰 매출관리</div><div class="brandsub">주간 매출 진행 현황 · 전년 동월 비교 · <span id="verTop"></span></div></div>
+ <div class="topright">
+  <span class="pill" id="modePill"></span>
+  <span class="pill" id="userPill" style="display:none"></span>
+  <button class="topbtn" id="diagBtn" type="button">연결 진단</button>
+  <button class="topbtn" id="reloadBtn" type="button">새로고침</button>
+  <button class="topbtn" id="logoutBtn" type="button">로그아웃</button>
+ </div>
+</div></div>
+
+<main class="app">
+ <div class="testbanner" id="testBanner" style="display:none"><b>테스트 모드</b> · 깃허브에 연결하지 않습니다. 저장한 데이터는 <b>이 브라우저에만</b> 남고, 다른 사람과 공유되지 않습니다. 화면과 기능을 확인한 뒤 깃허브용 index.html을 올려 주세요. <button class="btn outline" id="clearTest" type="button" style="padding:5px 10px;margin-left:6px;font-size:12px">테스트 데이터 모두 지우기</button></div>
+
+ <section class="mainheading">
+  <div>
+   <div class="eyebrow">WEEKLY SALES PROGRESS</div>
+   <h1 id="pageTitle">주간 매출 진행 현황</h1>
+   <p class="desc">이번 주 매출과 월 누적 매출을 전년 같은 달의 같은 주차와 비교해, 전년 월 매출 대비 얼마나 진행됐는지 봅니다.</p>
+  </div>
+  <div class="headtools">
+   <div class="monthnav"><button id="prevM" type="button" aria-label="이전 달">‹</button><select id="ySel" aria-label="연도"></select><select id="mSel" aria-label="월"></select><button id="nextM" type="button" aria-label="다음 달">›</button></div>
+   <button class="btn dark" id="pdfBtn" type="button">PDF 다운로드</button>
+  </div>
+ </section>
+
+ <section class="card upload" id="dropZone">
+  <div>
+   <h3>매출 엑셀 업로드 (.xlsx)</h3>
+   <p>올해 주간 파일과 전년 월간 파일을 구분 없이 올리면 됩니다. 발송일(B열)을 보고 연도·월에 자동으로 나눠 저장합니다.<br>여러 파일을 한 번에 선택하거나 이 칸에 끌어다 놓을 수 있습니다. 같은 날짜를 다시 올리면 새 파일 값으로 바뀝니다.</p>
+  </div>
+  <div><input id="fileInput" type="file" accept=".xlsx" multiple hidden><button class="btn dark" id="chooseBtn" type="button">파일 선택</button></div>
+ </section>
+ <div class="notices">🔒 엑셀은 이 브라우저 안에서만 읽습니다. 저장되는 것은 <b>날짜별 합계(전체·쿠팡·자사몰·행 수)</b>뿐이며, 회원명 등 고객 정보는 저장하지 않습니다.</div>
+ <div id="toast" class="toast" role="status"></div>
+ <section class="card check" id="checkPanel" style="display:none"></section>
+
+ <div class="sectitle"><h2 id="kpiTitle">매출 진행 요약</h2><div class="weekchips" id="weekChips"></div></div>
+ <section class="kpis" id="kpis"></section>
+
+ <div class="sectitle"><h2>주간 매출 · 누적 진행</h2><div class="tabs" id="metricTabs"><button data-m="total" class="active" type="button">전체 매출</button><button data-m="coup" type="button">쿠팡(로켓배송)</button><button data-m="own" type="button">자사몰</button></div></div>
+ <section class="charts">
+  <div class="card chartcard"><h3>주차별 매출 비교</h3><p>같은 달의 같은 주차(월~일)끼리 비교합니다. 영업일 수가 다를 수 있습니다.</p><div class="legend"><span><i style="background:var(--prev)"></i><span class="lgPrev"></span></span><span><i style="background:var(--cur)"></i><span class="lgCur"></span></span></div><div id="weekChart"></div></div>
+  <div class="card chartcard"><h3>월 누적 진행 곡선</h3><p>1일부터 날짜별로 쌓은 누적 매출입니다. 점선은 전년 월 전체 매출입니다.</p><div class="legend"><span><i style="background:var(--prev)"></i><span class="lgPrev"></span></span><span><i style="background:var(--cur)"></i><span class="lgCur"></span></span></div><div id="cumChart"></div></div>
+ </section>
+
+ <div class="sectitle"><h2>주차별 비교표</h2><span class="caption" id="tableCap"></span></div>
+ <section class="card tablecard"><div class="table-scroll"><table class="main" id="weekTable"></table></div><div class="tablefoot">※ 진행률 = 누적 매출 ÷ 전년 같은 달 전체 매출. 올해 진행률과 전년 같은 시점 진행률을 나란히 보면 얼마나 앞서거나 뒤처졌는지 알 수 있습니다. 행을 누르면 위 요약이 그 주차 기준으로 바뀝니다. 영업일은 매출 자료가 있는 날 수입니다.</div></section>
+
+ <details class="card collapse" id="dailyBox"><summary>일별 상세</summary><div class="daily" id="dailyTables"></div></details>
+ <details class="card collapse"><summary>업로드 기록</summary><div class="loglist" id="uploadLog"></div></details>
+
+ <div class="sectitle"><h2>집계 기준</h2></div>
+ <section class="card rulepanel">
+  <div><h4>엑셀 열 기준</h4><p>머리글 '발송일·회원명·매출'(B·E·O열)을 찾아 읽습니다. 회원명이 <b>쿠팡(로켓배송)</b>이면 쿠팡 매출, 나머지는 자사몰 매출입니다. 반품(음수)도 포함합니다.</p></div>
+  <div><h4>칸 밀림 보정 · 합계 확인</h4><p>CS 프로그램에서 복사할 때 일부 칸이 옆으로 밀린 행은 열 모양을 비교해 제자리로 맞춥니다. 줄이 둘로 나뉜 행은 합칩니다. 엑셀의 '합 계' 행 금액과 집계 금액이 같은지 저장 전에 보여 줍니다.</p></div>
+  <div><h4>주차 · 진행률</h4><p>주차는 월요일~일요일, 1일이 들어 있는 주가 1주차입니다. 전년 같은 달의 같은 주차와 비교하고, 누적 매출을 전년 월 전체 매출로 나눠 진행률을 계산합니다.</p></div>
+ </section>
+ <div class="footer">두란노몰 내부 업무용 · <span id="verLabel"></span></div>
+</main>
+
+<div class="authwrap" id="auth"><form class="authbox" id="authForm" autocomplete="off">
+ <h2>보안 코드 인증</h2>
+ <p id="authDesc">처음 한 번만 입력하면 이 브라우저에 저장되어 다음부터는 바로 열립니다. 공용 PC에서는 사용 후 로그아웃해 주세요.</p>
+ <label for="authName">이름</label><input id="authName" maxlength="20" placeholder="예: 홍길동" required>
+ <label for="authCode">보안 코드</label><input id="authCode" type="password" placeholder="github_pat_로 시작하는 코드">
+ <div class="err" id="authErr"></div>
+ <button class="btn dark" type="submit" id="authBtn">확인</button>
+</form></div>
+<div class="authwrap" id="diag"><div class="authbox" style="max-width:720px">
+ <h2>깃허브 연결 진단</h2>
+ <p>저장소 접근 → 브랜치 → 읽기 → 쓰기 순서로 확인합니다. 쓰기 시험은 <b>daily-sales/_check.json</b> 같은 작은 확인용 파일을 만듭니다(매출 자료 아님).</p>
+ <div id="diagBody"></div>
+ <div class="checkfoot"><button class="btn outline" id="diagCopy" type="button">결과 복사</button><button class="btn dark" id="diagClose" type="button" style="width:auto;margin-top:0">닫기</button></div>
+</div></div>
+<div class="busy" id="busy"><span id="busyText">불러오는 중...</span></div>
+<div id="pdfHost"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
+<script>
+'use strict';
+/* ===== 설정 ===== */
+const MODE='github';                 // 'github' = 깃허브 저장, 'test' = 이 브라우저에만 저장
+const VERSION='주간 진행 현황 V1.3';
+const GH={owner:'durannomall',repo:'duranno-report-data',branch:'main',dir:'daily-sales'};
+const COUPANG='쿠팡(로켓배송)';
+const LS_TOKEN='duranno_daily_token',LS_USER='duranno_daily_user',LS_TEST='duranno_daily_test_';
+
+/* ===== 공통 ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>Math.round(v).toLocaleString('ko-KR');
+const sfmt=v=>{const r=Math.round(v);return (r>0?'+':r<0?'−':'')+Math.abs(r).toLocaleString('ko-KR')};
+const pct=v=>v==null||!isFinite(v)?'--':(v*100).toFixed(1)+'%';
+const cls=v=>v>0?'pos':v<0?'neg':'';
+const WD=['일','월','화','수','목','금','토'];
+const METRICS={total:'전체 매출',coup:'쿠팡(로켓배송)',own:'자사몰'};
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+const weekday=(y,m,d)=>new Date(Date.UTC(y,m-1,d)).getUTCDay();
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const ymOf=(y,m)=>`${y}-${pad(m)}`;
+const parseYm=s=>s.split('-').map(Number);
+function man(v){const a=Math.abs(v);if(a>=1e8)return (v/1e8).toFixed(a>=1e9?0:1).replace(/\.0$/,'')+'억';if(a>=1e4)return Math.round(v/1e4).toLocaleString('ko-KR')+'만';return fmt(v)}
+let toastTimer=0;
+function toast(msg,err=false,ms=9000){const n=$('toast');n.innerHTML=msg;n.className='toast'+(err?' error':'');n.style.display='block';clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>n.style.display='none',ms)}
+function busy(on,text){$('busy').classList.toggle('show',!!on);if(text)$('busyText').textContent=text}
+
+/* ===== 저장소 (깃허브 / 테스트) ===== */
+const auth={token:localStorage.getItem(LS_TOKEN)||'',user:localStorage.getItem(LS_USER)||''};
+class AuthError extends Error{}
+function ghPath(ym){const [y]=parseYm(ym);return `${GH.dir}/${y}/${ym}.json`}
+async function gh(path,opt={}){
+ const res=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Authorization':'Bearer '+auth.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+ if(res.status===401)throw new AuthError('보안 코드가 만료되었거나 맞지 않습니다.');
+ return res;
+}
+function b64enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+function b64dec(b64){const s=atob(b64.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}
+const emptyMonth=ym=>({version:1,month:ym,days:{},uploads:[]});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ghInfo(res){const ct=res.headers.get('content-type')||'',rid=res.headers.get('x-github-request-id')||'';let t='';try{t=await res.text()}catch(e){}let msg='';try{msg=String(JSON.parse(t).message||'')}catch(e){msg=t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,90)}return {msg,rid,ct,isGh:!!rid||/json/.test(ct)}}
+async function ghMsg(res){const i=await ghInfo(res);return i.msg+(i.isGh?'':' [깃허브 응답 아님: 회사망·보안 프로그램 차단 가능성]')}
+let branchChecked=false;
+async function ensureBranch(){
+ if(MODE==='test'||branchChecked)return;
+ try{const res=await gh(`/repos/${GH.owner}/${GH.repo}`);if(res.ok){const j=await res.json();if(j.default_branch)GH.branch=j.default_branch;branchChecked=true}}catch(e){if(e instanceof AuthError)throw e}
+}
+const Store={
+ async load(ym){
+  if(MODE==='test'){const s=localStorage.getItem(LS_TEST+ym);return {data:s?JSON.parse(s):emptyMonth(ym),sha:null}}
+  await ensureBranch();
+  const res=await gh(`/repos/${GH.owner}/${GH.repo}/contents/${ghPath(ym)}?ref=${encodeURIComponent(GH.branch)}&t=${Date.now()}`);
+  if(res.status===404)return {data:emptyMonth(ym),sha:null};
+  if(!res.ok)throw new Error(`깃허브 읽기 실패 (${res.status}) ${await ghMsg(res)}`);
+  const j=await res.json();let txt;
+  if(j.content)txt=b64dec(j.content);
+  else{const r2=await gh(`/repos/${GH.owner}/${GH.repo}/git/blobs/${j.sha}`);txt=b64dec((await r2.json()).content)}
+  return {data:JSON.parse(txt),sha:j.sha};
+ },
+ // 깃허브가 오류를 돌려줬어도 실제로는 저장됐는지 확인
+ async landed(ym,stamp){try{const {data}=await this.load(ym);return data.saveId===stamp}catch(e){return false}},
+ // 예비 저장 방식 (Git Data API: blob → tree → commit → ref)
+ async gitWrite(path,content,message){
+  const base=`/repos/${GH.owner}/${GH.repo}/git`;
+  const step=async(res,label)=>{if(!res.ok)throw new Error(`${label} ${res.status} ${await ghMsg(res)}`);return res.json()};
+  const ref=await step(await gh(`${base}/ref/heads/${encodeURIComponent(GH.branch)}`),'ref');
+  const parent=ref.object.sha;
+  const commit=await step(await gh(`${base}/commits/${parent}`),'commit');
+  const blob=await step(await gh(`${base}/blobs`,{method:'POST',body:JSON.stringify({content:b64enc(content),encoding:'base64'})}),'blob');
+  const tree=await step(await gh(`${base}/trees`,{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree:[{path,mode:'100644',type:'blob',sha:blob.sha}]})}),'tree');
+  const nc=await step(await gh(`${base}/commits`,{method:'POST',body:JSON.stringify({message,tree:tree.sha,parents:[parent]})}),'new commit');
+  await step(await gh(`${base}/refs/heads/${encodeURIComponent(GH.branch)}`,{method:'PATCH',body:JSON.stringify({sha:nc.sha,force:false})}),'update ref');
+ },
+ async update(ym,mutate,message){
+  if(MODE==='test'){const {data}=await this.load(ym);mutate(data);data.updatedAt=new Date().toISOString();data.updatedBy=auth.user;localStorage.setItem(LS_TEST+ym,JSON.stringify(data));return data}
+  await ensureBranch();
+  const path=ghPath(ym);let lastErr='';
+  for(let attempt=0;attempt<5;attempt++){
+   if(attempt)await sleep(1200*attempt);
+   const {data,sha}=await this.load(ym);
+   mutate(data);data.updatedAt=new Date().toISOString();data.updatedBy=auth.user;data.saveId=data.updatedAt+'-'+Math.random().toString(36).slice(2,8);
+   const content=JSON.stringify(data,null,1);
+   const body={message,content:b64enc(content),branch:GH.branch};if(sha)body.sha=sha;
+   let res;
+   try{res=await gh(`/repos/${GH.owner}/${GH.repo}/contents/${path}`,{method:'PUT',body:JSON.stringify(body)})}
+   catch(e){if(e instanceof AuthError)throw e;lastErr='인터넷 연결 오류';continue}
+   if(res.ok)return data;
+   const msg=await ghMsg(res);console.warn('GitHub PUT',res.status,msg);
+   if(res.status===403||res.status===404)throw new Error(`저장 권한이 없습니다(${res.status} ${msg}). 보안 코드에 ${GH.repo} 저장소 쓰기 권한(Contents: Read and write)이 있는지 확인해 주세요.`);
+   lastErr=`${res.status}${msg?' '+msg:''}`;
+   if(res.status>=500){
+    await sleep(1500);
+    if(await this.landed(ym,data.saveId))return data;
+    if(attempt>=1){try{await this.gitWrite(path,content,message);return data}catch(e){console.warn('git data write',e);if(e instanceof AuthError)throw e;lastErr+=` / 예비 저장: ${e.message}`;if(await this.landed(ym,data.saveId))return data}}
+    continue;
+   }
+   if(res.status===409||res.status===422)continue;
+   throw new Error(`깃허브 저장 실패 (${lastErr})`);
+  }
+  throw new Error(`깃허브 저장 실패 (${lastErr}). 다섯 번 다시 시도했지만 저장되지 않았습니다.`);
+ }
+};
+
+/* ===== 상태 ===== */
+const now=new Date();
+const state={ym:ymOf(now.getFullYear(),now.getMonth()+1),metric:'total',week:null,cur:emptyMonth(''),pri:emptyMonth(''),pending:null};
+
+/* ===== XLSX 읽기 (외부 라이브러리 없음) ===== */
+function zipReader(buf){const view=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder();let end=-1;for(let i=view.byteLength-22;i>=Math.max(0,view.byteLength-65557);i--){if(view.getUint32(i,true)===0x06054b50){end=i;break}}if(end<0)throw Error('올바른 XLSX 파일이 아닙니다.');const count=view.getUint16(end+10,true),offset=view.getUint32(end+16,true),files=new Map();let p=offset;
+ for(let i=0;i<count;i++){if(view.getUint32(p,true)!==0x02014b50)throw Error('올바른 XLSX 파일이 아닙니다.');const method=view.getUint16(p+10,true),size=view.getUint32(p+20,true),nl=view.getUint16(p+28,true),ex=view.getUint16(p+30,true),cm=view.getUint16(p+32,true),loc=view.getUint32(p+42,true),name=dec.decode(u8.subarray(p+46,p+46+nl));files.set(name.replace(/^\//,''),{method,size,loc});p+=46+nl+ex+cm}
+ return {files,async text(name){const f=files.get(name);if(!f)return null;const q=f.loc;if(view.getUint32(q,true)!==0x04034b50)throw Error('올바른 XLSX 파일이 아닙니다.');const n=view.getUint16(q+26,true),e=view.getUint16(q+28,true),st=q+30+n+e,data=u8.slice(st,st+f.size);let out;if(f.method===0)out=data;else if(f.method===8){if(!('DecompressionStream' in window))throw Error('이 브라우저는 XLSX를 열 수 없습니다. 최신 Chrome 또는 Edge를 사용해 주세요.');out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else throw Error('지원하지 않는 XLSX 압축 방식입니다.');return dec.decode(out)}};}
+function xmlDoc(s){if(s==null)return null;const d=new DOMParser().parseFromString(s,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('엑셀 XML 데이터가 손상되었습니다.');return d}
+const tags=(n,t)=>n.getElementsByTagNameNS('*',t);
+function cellValue(c,shared){const t=c.getAttribute('t')||'';if(t==='inlineStr')return Array.from(tags(c,'t')).map(x=>x.textContent).join('');const v=tags(c,'v')[0];if(!v)return null;const s=v.textContent;if(t==='s')return shared[Number(s)]??'';if(t==='str'||t==='e'||t==='d'||t==='b')return s;const n=Number(s);return Number.isFinite(n)?n:s}
+function colIndex(ref){const m=/^([A-Z]+)/.exec(ref||'');if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+(ch.charCodeAt(0)-64);return n-1}
+const colName=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+function excelDate(v){if(typeof v==='number'&&v>20000&&v<100000){return new Date(Date.UTC(1899,11,30)+Math.floor(v)*86400000).toISOString().slice(0,10)}if(v==null)return null;const s=String(v).trim();let m=s.match(/^(20\d\d)[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)return dayKey(+m[1],+m[2],+m[3]);m=s.match(/^(20\d\d)(\d\d)(\d\d)$/);if(m)return dayKey(+m[1],+m[2],+m[3]);return null}
+function toNum(v){if(typeof v==='number')return v;if(v==null)return null;const s=String(v).replace(/[,\s원₩]/g,'');if(s==='')return null;if(!/^[-+]?\d+(\.\d+)?$/.test(s))return NaN;return Number(s)}
+// 칸 종류: 0 빈칸, 1 숫자, 2 날짜글자, 3 글자
+function typeOf(v){if(v==null)return 0;if(typeof v==='number')return 1;const s=String(v).trim();if(!s)return 0;if(/^20\d\d[-./]\d{1,2}[-./]\d{1,2}/.test(s))return 2;if(/^[-+]?[\d,]+(\.\d+)?$/.test(s))return 1;return 3}
+const TOTAL_RE=/^(합\s*계|총\s*계|소\s*계|총\s*합\s*계)$/;
+
+function analyzeSheet(rows){
+ // rows: [{rn, cells:[]}]
+ let hdr=null;
+ for(const r of rows){if(r.rn>40)break;const idx=n=>r.cells.findIndex(v=>String(v??'').trim()===n);const d=idx('발송일'),nm=idx('회원명'),a=idx('매출');if(d>=0&&nm>=0&&a>=0){hdr={rn:r.rn,date:d,name:nm,amt:a,H:r.cells.reduce((m,v,i)=>typeOf(v)?i:m,0)};break}}
+ if(!hdr)return null;
+ const {date:DC,name:NC,amt:AC,H}=hdr;
+ const data=rows.filter(r=>r.rn>hdr.rn&&r.cells.some(v=>typeOf(v)));
+ const isTotalRow=r=>r.cells.slice(0,Math.min(r.cells.length,H+1)).some(v=>typeof v==='string'&&TOTAL_RE.test(v.trim()));
+ // 1) 정상 행으로 열 모양(종류 분포) 학습
+ const cnt=Array.from({length:H+1},()=>[0,0,0,0]);let n=0;
+ for(const r of data){if(isTotalRow(r))continue;const last=r.cells.reduce((m,v,i)=>typeOf(v)?i:m,0);if(last>H||!excelDate(r.cells[DC]))continue;const a=toNum(r.cells[AC]);if(a!==null&&!Number.isFinite(a))continue;n++;for(let c=0;c<=H;c++)cnt[c][typeOf(r.cells[c])]++}
+ const L=cnt.map(a=>a.map(x=>Math.log((x+0.5)/(n+2))));
+ const textish=c=>c>=0&&c<=H&&(cnt[c][3]+0.5)/(n+2)>=0.25;
+ const hyps=[{p:0,k:0}];
+ if(n>=5){for(let k of [1,2,3,-1])for(let p=0;p<=H;p++){if(k>0&&p>0&&!textish(p-1))continue;if(k<0&&p<1)continue;hyps.push({p,k})}}
+ function score(cells,p,k){let s=0;for(let c=0;c<=H;c++){let pos;if(k===0||c<p){if(k<0&&c>=p+k)continue;pos=c}else pos=c+k;s+=L[c][typeOf(cells[pos])]}
+  if(k>0)for(let j=p;j<p+k;j++){const t=typeOf(cells[j]);s+=t===3?-0.2:t===0?-1.5:-2.5}
+  const endPos=H+k;for(let j=Math.max(endPos+1,0);j<cells.length;j++)if(typeOf(cells[j]))s-=5;
+  if(k!==0)s-=6;return s}
+ function val(cells,c,h){const {p,k}=h;if(k===0||c<p-1)return cells[c];if(k>0&&c===p-1)return cells.slice(p-1,p+k).filter(v=>typeOf(v)).map(String).join('');if(c<p)return k<0&&c>=p+k?null:cells[c];return cells[c+k]}
+ const recs=[],fixes=[],issues=[],totals=[];let prevRec=null;
+ for(const r of data){
+  if(isTotalRow(r)){let t=null;for(const o of [0,1,-1,2,-2,3]){const v=toNum(r.cells[AC+o]);if(v!==null&&Number.isFinite(v)){t=v;break}}if(t!==null)totals.push(t);prevRec=null;continue}
+  let best=hyps[0],bs=score(r.cells,0,0);
+  for(let i=1;i<hyps.length;i++){const h=hyps[i],s=score(r.cells,h.p,h.k);if(s>bs+1e-9){bs=s;best=h}}
+  if(best.k!==0){const b0=hyps[0];if(excelDate(val(r.cells,DC,b0))===excelDate(val(r.cells,DC,best))&&String(val(r.cells,AC,b0)??'')===String(val(r.cells,AC,best)??'')&&String(val(r.cells,NC,b0)??'')===String(val(r.cells,NC,best)??''))best=b0}
+  const dkey=excelDate(val(r.cells,DC,best));const rawAmt=val(r.cells,AC,best);const amt=toNum(rawAmt);
+  const raw=r.cells.map((v,i)=>typeOf(v)?`${colName(i)}:${String(v).slice(0,18)}`:'').filter(Boolean).join(' | ');
+  if(!dkey){
+   // 줄 나뉨: 앞 행에 날짜는 있고 매출이 비어 있으면 합친다
+   const a0=toNum(r.cells[AC]);
+   if(prevRec&&prevRec.emptyAmt&&prevRec.rn===r.rn-1&&Number.isFinite(a0)&&a0!==null){prevRec.amt=a0;prevRec.emptyAmt=false;fixes.push({rn:prevRec.rn,kind:'줄 나뉨 합침',detail:`${r.rn}행의 매출을 ${prevRec.rn}행에 합침`,amt:a0});prevRec=null;continue}
+   if(r.cells.filter(v=>typeOf(v)).length>=2)issues.push({rn:r.rn,reason:'발송일을 찾지 못함',raw,amt:Number.isFinite(a0)?a0:null});
+   prevRec=null;continue}
+  if(amt!==null&&!Number.isFinite(amt)){issues.push({rn:r.rn,reason:'매출 칸이 숫자가 아님',raw,amt:null});prevRec=null;continue}
+  const rec={rn:r.rn,key:dkey,name:String(val(r.cells,NC,best)??'').trim(),amt:amt??0,emptyAmt:amt===null};
+  if(best.k!==0)fixes.push({rn:r.rn,kind:'칸 밀림 보정',detail:best.p===0?`행 전체가 ${best.k}칸 밀림`:`${colName(best.p-1)}열 뒤 ${Math.abs(best.k)}칸 ${best.k>0?'밀림':'당겨짐'}`,amt:rec.amt});
+  recs.push(rec);prevRec=rec;
+ }
+ const days={};let parsedTotal=0;const months=new Map();
+ for(const r of recs){const d=days[r.key]||(days[r.key]={total:0,coup:0,own:0,rows:0,returns:0});d.total+=r.amt;if(r.name===COUPANG)d.coup+=r.amt;d.rows++;if(r.amt<0)d.returns+=r.amt;parsedTotal+=r.amt;months.set(r.key.slice(0,7),(months.get(r.key.slice(0,7))||0)+1)}
+ for(const d of Object.values(days))d.own=d.total-d.coup;
+ const fileTotal=totals.length?totals.reduce((m,v)=>Math.abs(v)>Math.abs(m)?v:m,totals[0]):null;
+ return {header:hdr,days,rows:recs.length,parsedTotal,fileTotal,fixes,issues,months,emptyAmt:recs.filter(r=>r.emptyAmt).length};
+}
+async function parseWorkbook(file){
+ if(!/\.xlsx$/i.test(file.name))throw Error('.xlsx 파일만 올릴 수 있습니다.');
+ const zip=zipReader(await file.arrayBuffer());
+ const sd=xmlDoc(await zip.text('xl/sharedStrings.xml'));const shared=[];
+ if(sd)for(const si of tags(sd,'si'))shared.push(Array.from(si.childNodes).filter(n=>n.localName==='t'||n.localName==='r').map(n=>n.localName==='t'?n.textContent:Array.from(tags(n,'t')).map(x=>x.textContent).join('')).join(''));
+ const sheets=[...zip.files.keys()].filter(f=>/^xl\/worksheets\/sheet\d+\.xml$/i.test(f)).sort((a,b)=>+a.match(/(\d+)\.xml/i)[1]-+b.match(/(\d+)\.xml/i)[1]);
+ if(!sheets.length)throw Error('시트를 찾을 수 없습니다.');
+ for(const s of sheets){
+  const doc=xmlDoc(await zip.text(s));const rows=[];let lastRn=0;
+  for(const row of tags(doc,'row')){const rn=Number(row.getAttribute('r'))||lastRn+1;lastRn=rn;const cells=[];let lastC=-1;for(const c of tags(row,'c')){let ci=colIndex(c.getAttribute('r'));if(ci<0)ci=lastC+1;lastC=ci;cells[ci]=cellValue(c,shared)}rows.push({rn,cells:Array.from(cells,v=>v===undefined?null:v)})}
+  const res=analyzeSheet(rows);if(res)return res;
+ }
+ throw Error('머리글(발송일·회원명·매출)을 찾지 못했습니다. 원본 매출 파일인지 확인해 주세요.');
+}
+
+/* ===== 업로드 → 검사 → 저장 ===== */
+async function handleFiles(list){
+ const files=[...list].filter(f=>f.name);if(!files.length)return;
+ busy(true,'엑셀 분석 중...');const results=[];
+ try{
+  for(const f of files){try{const r=await parseWorkbook(f);r.name=f.name;if(!Object.keys(r.days).length)throw Error('집계할 발송일과 매출이 없습니다.');results.push(r)}catch(e){console.error(e);results.push({name:f.name,error:e.message})}}
+ }finally{busy(false)}
+ state.pending=results;renderCheck();
+ $('checkPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function rangeText(keys){if(!keys.length)return '';const s=keys[0],e=keys[keys.length-1];const f=k=>`${+k.slice(5,7)}/${+k.slice(8,10)}`;return s.slice(0,4)+'년 '+(s===e?f(s):`${f(s)}~${f(e)}`)}
+function renderCheck(){
+ const box=$('checkPanel'),res=state.pending;if(!res||!res.length){box.style.display='none';return}
+ const ok=res.filter(r=>!r.error);let html=`<h3>업로드 검사 결과</h3><p class="lead">저장하기 전에 엑셀 '합 계' 금액과 집계 금액이 맞는지 확인해 주세요.</p>`;
+ for(const r of res){
+  if(r.error){html+=`<div class="fileres"><div class="fname">${esc(r.name)}</div><div class="meta"><span class="badge err">읽기 실패</span> ${esc(r.error)}</div></div>`;continue}
+  const keys=Object.keys(r.days).sort();const diff=r.fileTotal==null?null:r.parsedTotal-r.fileTotal;
+  const badge=r.fileTotal==null?`<span class="badge info">엑셀에 '합 계' 행 없음</span>`:Math.abs(diff)<1?`<span class="badge ok">합계 일치 ✓</span>`:`<span class="badge warn">합계 차이 ${sfmt(diff)}원</span>`;
+  html+=`<div class="fileres"><div class="fname">${esc(r.name)}</div><div class="meta">${badge}<span>기간 <b>${rangeText(keys)}</b> (${keys.length}일)</span><span>집계 행 <b>${fmt(r.rows)}</b></span><span>집계 합계 <b>${fmt(r.parsedTotal)}원</b></span>${r.fileTotal!=null?`<span>엑셀 합계 <b>${fmt(r.fileTotal)}원</b></span>`:''}<span>쿠팡 <b>${fmt(keys.reduce((s,k)=>s+r.days[k].coup,0))}원</b></span></div>`;
+  if(r.fixes.length)html+=`<details class="sub"><summary>자동 보정 ${r.fixes.length}행 보기</summary><table class="mini"><tr><th>엑셀 행</th><th>내용</th><th>적용 매출</th></tr>${r.fixes.map(f=>`<tr><td>${f.rn}행</td><td>${esc(f.kind)} · ${esc(f.detail)}</td><td class="r">${fmt(f.amt)}</td></tr>`).join('')}</table></details>`;
+  if(r.issues.length)html+=`<details class="sub" open><summary style="color:#a35a0b">확인 필요 ${r.issues.length}행 (집계에서 빠짐)</summary><table class="mini"><tr><th>엑셀 행</th><th>사유</th><th>원본 칸</th></tr>${r.issues.slice(0,50).map(f=>`<tr><td>${f.rn}행</td><td>${esc(f.reason)}</td><td class="raw">${esc(f.raw)}</td></tr>`).join('')}</table></details>`;
+  if(r.fileTotal!=null&&Math.abs(diff)>=1)html+=`<div class="meta" style="color:#a35a0b">엑셀 합계와 ${fmt(Math.abs(diff))}원 차이가 납니다. 위 '확인 필요' 행을 원본에서 확인한 뒤 고쳐서 다시 올리거나, 그대로 저장할 수 있습니다.</div>`;
+  html+=`</div>`;
+ }
+ if(ok.length){
+  const allKeys=new Set();ok.forEach(r=>Object.keys(r.days).forEach(k=>allKeys.add(k)));
+  const months=[...new Set([...allKeys].map(k=>k.slice(0,7)))].sort();
+  html+=`<div class="checkfoot"><span class="note">저장 대상: ${months.map(m=>`${+m.slice(0,4)}년 ${+m.slice(5)}월`).join(', ')} · ${allKeys.size}일 — 이미 저장된 같은 날짜는 이 파일 값으로 바뀝니다.</span><button class="btn outline" id="cancelSave" type="button">취소</button><button class="btn green" id="doSave" type="button">${MODE==='test'?'이 브라우저에 저장':'깃허브에 저장'}</button></div>`;
+ }else html+=`<div class="checkfoot"><button class="btn outline" id="cancelSave" type="button">닫기</button></div>`;
+ box.innerHTML=html;box.style.display='block';
+ $('cancelSave').onclick=()=>{state.pending=null;renderCheck()};
+ if($('doSave'))$('doSave').onclick=savePending;
+}
+async function savePending(){
+ const ok=(state.pending||[]).filter(r=>!r.error);if(!ok.length)return;
+ const byMonth={};const at=new Date().toISOString();
+ for(const r of ok){for(const [k,v] of Object.entries(r.days)){(byMonth[k.slice(0,7)]||(byMonth[k.slice(0,7)]={days:{},files:[]})).days[k]={...v,file:r.name,savedAt:at,savedBy:auth.user}}
+  for(const m of new Set(Object.keys(r.days).map(k=>k.slice(0,7))))byMonth[m].files.push(r)}
+ busy(true,MODE==='test'?'저장 중...':'깃허브에 저장 중...');
+ try{
+  for(const [ym,b] of Object.entries(byMonth)){
+   const keys=Object.keys(b.days).sort();
+   await Store.update(ym,data=>{Object.assign(data.days,b.days);for(const r of b.files){const ks=Object.keys(r.days).filter(k=>k.startsWith(ym)).sort();data.uploads.push({file:r.name,savedAt:at,savedBy:auth.user,dates:ks,rows:ks.reduce((s,k)=>s+r.days[k].rows,0),amount:ks.reduce((s,k)=>s+r.days[k].total,0),fileTotal:r.fileTotal,parsedTotal:r.parsedTotal,fixed:r.fixes.length,issues:r.issues.length})}data.uploads=data.uploads.slice(-300)},`일일매출 ${rangeText(keys)} 저장 (${auth.user})`);
+  }
+  const latest=Object.keys(byMonth).sort().pop();const [ly,lm]=parseYm(latest);
+  // 전년 파일만 올렸다면 그 다음 해 같은 달을 보여 준다
+  const target=Object.keys(byMonth).length===1&&parseYm(latest)[0]<now.getFullYear()?ymOf(ly+1,lm):latest;
+  state.pending=null;renderCheck();state.ym=target;state.week=null;syncMonthUI();await loadMonth();
+  toast(`저장했습니다. (${Object.keys(byMonth).map(m=>`${+m.slice(0,4)}년 ${+m.slice(5)}월`).join(', ')})`);
+ }catch(e){console.error(e);if(e instanceof AuthError)return showAuth(e.message);toast('저장하지 못했습니다: '+esc(e.message)+'<br><small>오른쪽 위 <b>연결 진단</b>을 누르면 어디서 막히는지 확인할 수 있습니다.</small>',true,0)}
+ finally{busy(false)}
+}
+
+/* ===== 집계 ===== */
+function weeksOf(y,m){const res=[];let cur=null;for(let d=1;d<=dim(y,m);d++){if(!cur||weekday(y,m,d)===1){cur={n:res.length+1,s:d,e:d};res.push(cur)}else cur.e=d}return res}
+const mv=(v,k)=>!v?0:k==='own'?(v.own??(v.total-v.coup)):v[k];
+function weekSum(data,y,m,w,k){let sum=0,days=0;for(let d=w.s;d<=w.e;d++){const v=data.days[dayKey(y,m,d)];if(v){sum+=mv(v,k);days++}}return {sum,days}}
+function model(k){
+ const [y,m]=parseYm(state.ym),py=y-1;
+ const cw=weeksOf(y,m),pw=weeksOf(py,m),n=Math.max(cw.length,pw.length);
+ const rows=[];let cc=0,pc=0,cd=0,pd=0;
+ for(let i=0;i<n;i++){const a=cw[i]?weekSum(state.cur,y,m,cw[i],k):{sum:0,days:0},b=pw[i]?weekSum(state.pri,py,m,pw[i],k):{sum:0,days:0};cc+=a.sum;pc+=b.sum;cd+=a.days;pd+=b.days;rows.push({n:i+1,cw:cw[i],pw:pw[i],c:a,p:b,cc,pc,cd,pd})}
+ const priTotal=pc,priDays=pd;
+ rows.forEach(r=>{r.prog=priTotal?r.cc/priTotal:null;r.pprog=priTotal?r.pc/priTotal:null});
+ return {y,m,py,rows,priTotal,priDays,curTotal:cc,curDays:cd};
+}
+function period(y,m,w){if(!w)return '해당 주 없음';const f=d=>`${m}/${d}(${WD[weekday(y,m,d)]})`;return w.s===w.e?f(w.s):`${f(w.s)}~${f(w.e)}`}
+function lastWeekWithData(){const [y,m]=parseYm(state.ym);const ws=weeksOf(y,m);let last=null;for(const w of ws)for(let d=w.s;d<=w.e;d++)if(state.cur.days[dayKey(y,m,d)])last=w.n;return last}
+
+/* ===== 화면 ===== */
+function syncMonthUI(){const [y,m]=parseYm(state.ym);const ys=$('ySel');if(![...ys.options].some(o=>+o.value===y)){const o=new Option(y+'년',y);ys.add(o)}ys.value=y;$('mSel').value=m}
+function render(){
+ const [y,m]=parseYm(state.ym);const auto=lastWeekWithData();
+ if(state.week==null)state.week=auto||1;
+ const base=model('total');if(state.week>base.rows.length)state.week=base.rows.length;
+ const W=state.week;
+ $('pageTitle').textContent=`${y}년 ${m}월 주간 매출 진행 현황`;
+ document.querySelectorAll('.lgCur').forEach(e=>e.textContent=`${y}년 ${m}월`);document.querySelectorAll('.lgPrev').forEach(e=>e.textContent=`${y-1}년 ${m}월`);
+ // 주차 버튼
+ $('weekChips').innerHTML=base.rows.map(r=>`<button type="button" class="chip ${r.n===W?'active':''} ${r.c.days?'':'nodata'}" data-w="${r.n}">${r.n}주차<small>${r.cw?period(y,m,r.cw):'—'}</small></button>`).join('');
+ $('kpiTitle').textContent=`${W}주차 기준 매출 진행 요약`;
+ // 요약 카드
+ const hasCur=base.curDays>0,hasPri=base.priDays>0;
+ $('kpis').innerHTML=['total','coup','own'].map(k=>{
+  const md=model(k),r=md.rows[W-1];
+  if(!hasCur&&!hasPri)return `<article class="card kpi ${k}"><div class="label">${METRICS[k]}</div><div class="empty">${y}년 ${m}월과 ${y-1}년 ${m}월 자료가 아직 없습니다.<br>위에서 매출 엑셀을 올려 주세요.</div></article>`;
+  const prog=r.prog,pprog=r.pprog;const fillW=prog==null?0:Math.min(100,prog*100),markL=pprog==null?null:Math.min(100,pprog*100);
+  const wdiff=r.c.sum-r.p.sum,cdiff=r.cc-r.pc;
+  return `<article class="card kpi ${k}"><div class="label">${METRICS[k]}</div>
+   <div class="money">${hasCur?fmt(r.cc):'--'}<small>원</small></div><div class="cumnote">${m}월 1일~${W}주차 누적 · 영업 ${r.cd}일</div>
+   ${hasPri?`<div class="prog"><div class="fill" style="width:${fillW}%"></div>${markL!=null?`<div class="mark" style="left:${markL}%" title="전년 같은 시점"></div>`:''}</div>
+   <div class="progtxt"><span>전년 월 전체 대비 <b>${pct(prog)}</b> 진행</span><span>전년 같은 시점 <b>${pct(pprog)}</b></span></div>
+   <div class="kv"><span>전년 같은 시점 누적 (영업 ${r.pd}일)</span><b>${fmt(r.pc)}원</b></div>
+   <div class="kv"><span>누적 차액</span><b class="${cls(cdiff)}">${sfmt(cdiff)}원</b></div>
+   <div class="kv"><span>전년 ${m}월 전체 (영업 ${md.priDays}일)</span><b>${fmt(md.priTotal)}원</b></div>`
+   :`<div class="kv"><span class="neg">${y-1}년 ${m}월 자료가 없습니다. 전년 월간 엑셀을 올려 주세요.</span></div>`}
+   <div class="weekbox"><div class="wt">${W}주차 주간 매출</div>
+    <div class="kv"><span>올해 ${period(y,m,r.cw)} · 영업 ${r.c.days}일</span><b>${fmt(r.c.sum)}원</b></div>
+    <div class="kv"><span>전년 ${period(y-1,m,r.pw)} · 영업 ${r.p.days}일</span><b>${fmt(r.p.sum)}원</b></div>
+    <div class="kv"><span>주간 차액${r.p.sum>0?` (전년 주간의 ${pct(r.c.sum/r.p.sum)})`:''}</span><b class="${cls(wdiff)}">${sfmt(wdiff)}원</b></div>
+   </div></article>`}).join('');
+ // 차트 · 표
+ $('weekChart').innerHTML=weekChartSVG(model(state.metric));
+ $('cumChart').innerHTML=cumChartSVG(state.metric);
+ renderTable();renderDaily();renderLog();
+ document.querySelectorAll('#metricTabs button').forEach(b=>b.classList.toggle('active',b.dataset.m===state.metric));
+}
+function renderTable(){
+ const md=model(state.metric),{y,m}=md;
+ $('tableCap').textContent=`${METRICS[state.metric]} 기준 · 올해 영업 ${md.curDays}일 / 전년 영업 ${md.priDays}일`;
+ $('weekTable').innerHTML=weekTableHTML(md,true);
+}
+function weekTableHTML(md,interactive){
+ const {y,m}=md;
+ const head=`<thead><tr class="grp"><th rowspan="2">주차</th><th colspan="3" class="c">${y}년 ${m}월</th><th colspan="3" class="p">${y-1}년 ${m}월</th><th class="d">주간</th><th colspan="3" class="c">월 누적</th><th colspan="2" class="d">진행률 (전년 월 전체 대비)</th></tr>
+ <tr><th>기간</th><th>영업일</th><th>주간 매출</th><th>기간</th><th>영업일</th><th>주간 매출</th><th>차액</th><th>올해 누적</th><th>전년 같은 시점</th><th>누적 차액</th><th>올해</th><th>전년 같은 시점</th></tr></thead>`;
+ const body=md.rows.map(r=>{const cf=r.c.days>0;const wd=r.c.sum-r.p.sum,cd=r.cc-r.pc;return `<tr data-w="${r.n}" class="${interactive&&r.n===state.week?'sel':''}"><td><b>${r.n}주차</b></td><td class="period">${r.cw?period(y,m,r.cw):'—'}</td><td>${r.cw?r.c.days+'일':''}</td><td>${cf?fmt(r.c.sum):'<span class="muted">--</span>'}</td><td class="period">${r.pw?period(y-1,m,r.pw):'—'}</td><td>${r.pw?r.p.days+'일':''}</td><td>${r.p.days?fmt(r.p.sum):'<span class="muted">--</span>'}</td><td class="${cf?cls(wd):'muted'}">${cf?sfmt(wd):'--'}</td><td>${cf?fmt(r.cc):'<span class="muted">--</span>'}</td><td>${fmt(r.pc)}</td><td class="${cf?cls(cd):'muted'}">${cf?sfmt(cd):'--'}</td><td><b>${cf?pct(r.prog):'--'}</b></td><td>${pct(r.pprog)}</td></tr>`}).join('');
+ const foot=`<tfoot><tr><td>월 합계</td><td></td><td>${md.curDays}일</td><td>${fmt(md.curTotal)}</td><td></td><td>${md.priDays}일</td><td>${fmt(md.priTotal)}</td><td></td><td colspan="3"></td><td>${md.priTotal?pct(md.curTotal/md.priTotal):'--'}</td><td>${md.priTotal?'100.0%':'--'}</td></tr></tfoot>`;
+ return head+'<tbody>'+body+'</tbody>'+foot;
+}
+function niceStep(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+function axis(max){const step=niceStep(max/4);const n=Math.max(1,Math.ceil(max/step));return {top:step*n,n}}
+function weekChartSVG(md,w=560,h=250){
+ const L=52,R=10,T=18,B=30,CY=h-B,ph=CY-T;const n=md.rows.length;const vals=md.rows.flatMap(r=>[r.c.sum,r.p.sum]);const ax=axis(Math.max(1,...vals)*1.08),top=ax.top;const gw=(w-L-R)/n;let o='';
+ for(let j=0;j<=ax.n;j++){const yy=CY-ph*j/ax.n;o+=`<line x1="${L}" x2="${w-R}" y1="${yy}" y2="${yy}" stroke="#e9eef4"/><text font-size="10" fill="#8b9cb1" x="${L-7}" y="${yy+3.5}" text-anchor="end">${man(top*j/ax.n)}</text>`}
+ md.rows.forEach((r,i)=>{const x=L+i*gw,bw=Math.min(34,gw*.32);[[r.p.sum,'#b9c7d6',x+gw/2-bw-2,r.p.days],[r.c.sum,'#3f7edb',x+gw/2+2,r.c.days]].forEach(([v,c,bx,dd])=>{if(!dd)return;const hh=Math.max(1,Math.max(0,v)/top*ph);o+=`<rect x="${bx.toFixed(1)}" y="${(CY-hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${c}"><title>${r.n}주차 ${fmt(v)}원</title></rect><text font-size="9.5" fill="#4c6079" font-weight="700" x="${(bx+bw/2).toFixed(1)}" y="${(CY-hh-4).toFixed(1)}" text-anchor="middle">${man(v)}</text>`});
+  o+=`<text font-size="10" fill="#8b9cb1" x="${x+gw/2}" y="${CY+17}" text-anchor="middle" font-weight="700">${r.n}주차</text>`});
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif" role="img" aria-label="주차별 매출 비교">${o}</svg>`;
+}
+function cumChartSVG(k,w=560,h=250){
+ const [y,m]=parseYm(state.ym),py=y-1;const nd=Math.max(dim(y,m),dim(py,m));
+ const cumOf=(data,yy)=>{let s=0,last=0;const pts=[];for(let d=1;d<=dim(yy,m);d++){const v=data.days[dayKey(yy,m,d)];if(v){s+=mv(v,k);last=d}pts.push(s)}return {pts,last}};
+ const c=cumOf(state.cur,y),p=cumOf(state.pri,py);const ptot=p.pts[p.pts.length-1]||0;
+ const ax=axis(Math.max(1,ptot,...c.pts)*1.08),top=ax.top;
+ const L=52,R=12,T=18,B=30,CY=h-B,ph=CY-T,X=d=>L+(d-1)/(nd-1)*(w-L-R),Y=v=>CY-Math.max(0,v)/top*ph;let o='';
+ for(let j=0;j<=ax.n;j++){const yy=CY-ph*j/ax.n;o+=`<line x1="${L}" x2="${w-R}" y1="${yy}" y2="${yy}" stroke="#e9eef4"/><text font-size="10" fill="#8b9cb1" x="${L-7}" y="${yy+3.5}" text-anchor="end">${man(top*j/ax.n)}</text>`}
+ weeksOf(y,m).slice(1).forEach(wk=>{o+=`<line x1="${X(wk.s-.5)}" x2="${X(wk.s-.5)}" y1="${T}" y2="${CY}" stroke="#eef2f7" stroke-dasharray="3 3"/>`});
+ [1,5,10,15,20,25,nd].forEach(d=>o+=`<text font-size="10" fill="#8b9cb1" x="${X(d)}" y="${CY+17}" text-anchor="middle">${d}일</text>`);
+ if(ptot){o+=`<line x1="${L}" x2="${w-R}" y1="${Y(ptot)}" y2="${Y(ptot)}" stroke="#7d8ea3" stroke-dasharray="5 4"/><text font-size="9.5" fill="#4c6079" font-weight="700" x="${w-R}" y="${Y(ptot)-5}" text-anchor="end">전년 월 전체 ${man(ptot)}</text>`}
+ const path=(pts,n)=>pts.slice(0,n).map((v,i)=>`${i?'L':'M'}${X(i+1).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+ if(p.last)o+=`<path d="${path(p.pts,p.pts.length)}" fill="none" stroke="#a9b9cb" stroke-width="2.5"/>`;
+ if(c.last){o+=`<path d="${path(c.pts,c.last)}" fill="none" stroke="#3f7edb" stroke-width="3"/>`;const lv=c.pts[c.last-1];o+=`<circle cx="${X(c.last)}" cy="${Y(lv)}" r="4" fill="#3f7edb"/><text font-size="9.5" font-weight="700" x="${X(c.last)+(c.last>nd-5?-6:6)}" y="${Y(lv)-7}" text-anchor="${c.last>nd-5?'end':'start'}" fill="#1e5caa">${man(lv)}${ptot?` (${pct(lv/ptot)})`:''}</text>`}
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif" role="img" aria-label="월 누적 진행 곡선">${o}</svg>`;
+}
+function dailyCompareHTML(){
+ const [y,m]=parseYm(state.ym),py=y-1;const cw=weeksOf(y,m),pw=weeksOf(py,m),n=Math.max(cw.length,pw.length);
+ const ORDER=[1,2,3,4,5,6,0];const K=['total','coup','own'];
+ const cell=(v,k,side)=>v?`<td class="${side}">${fmt(mv(v,k))}</td>`:`<td class="${side} na">--</td>`;
+ const sumCells=(a,b,ca,cb)=>K.map(k=>`<td class="cy">${ca?fmt(a[k]):'--'}</td><td class="py">${cb?fmt(b[k]):'--'}</td>`).join('');
+ const add=(acc,v)=>{if(v)K.forEach(k=>acc[k]+=mv(v,k))};
+ const tot={c:{total:0,coup:0,own:0},p:{total:0,coup:0,own:0},cd:0,pd:0};
+ let body='';
+ for(let i=0;i<n;i++){
+  const map=(wk,yy)=>{const o={};if(wk)for(let d=wk.s;d<=wk.e;d++)o[weekday(yy,m,d)]=d;return o};
+  const cm=map(cw[i],y),pm=map(pw[i],py);const ws={c:{total:0,coup:0,own:0},p:{total:0,coup:0,own:0},cd:0,pd:0};let rows='';
+  for(const wd of ORDER){const cdn=cm[wd],pdn=pm[wd];const cv=cdn?state.cur.days[dayKey(y,m,cdn)]:null,pv=pdn?state.pri.days[dayKey(py,m,pdn)]:null;if(!cv&&!pv)continue;
+   add(ws.c,cv);add(ws.p,pv);if(cv)ws.cd++;if(pv)ws.pd++;
+   rows+=`<tr><td class="dw">${WD[wd]}</td><td class="dt cy">${cdn?`${m}/${cdn}`:'—'}</td><td class="dt py">${pdn?`${m}/${pdn}`:'—'}</td>${K.map(k=>cell(cv,k,'cy')+cell(pv,k,'py')).join('')}</tr>`}
+  K.forEach(k=>{tot.c[k]+=ws.c[k];tot.p[k]+=ws.p[k]});tot.cd+=ws.cd;tot.pd+=ws.pd;
+  body+=`<tr class="wk"><td colspan="3">${i+1}주차 <span class="wkp"><span class="cy">${cw[i]?period(y,m,cw[i]):'—'} · ${ws.cd}일</span> / <span class="py">${pw[i]?period(py,m,pw[i]):'—'} · ${ws.pd}일</span></span></td>${sumCells(ws.c,ws.p,ws.cd,ws.pd)}</tr>`+rows;
+ }
+ const head=`<thead><tr class="g"><th rowspan="2">요일</th><th colspan="2">날짜</th><th colspan="2" class="gt">전체 매출</th><th colspan="2" class="gc">쿠팡(로켓배송)</th><th colspan="2" class="go">자사몰</th></tr><tr class="s"><th class="cy">${y}년</th><th class="py">${py}년</th>${K.map(()=>`<th class="cy">${y}년</th><th class="py">${py}년</th>`).join('')}</tr></thead>`;
+ const foot=`<tfoot><tr><td colspan="3">${m}월 합계 <span class="wkp"><span class="cy">영업 ${tot.cd}일</span> / <span class="py">영업 ${tot.pd}일</span></span></td>${sumCells(tot.c,tot.p,tot.cd,tot.pd)}</tr></tfoot>`;
+ return `<table class="dcmp">${head}<tbody>${body}</tbody>${foot}</table>`;
+}
+function renderDaily(){$('dailyTables').innerHTML=`<div class="table-scroll">${dailyCompareHTML()}</div><div class="dnote">같은 주차의 같은 요일끼리 나란히 놓았습니다. <span class="cy">파란색</span>은 올해, <span class="py">회색</span>은 전년 숫자입니다. 한쪽에만 영업일이 있는 요일은 다른 쪽을 '--'로 표시합니다.</div>`}
+function renderLog(){
+ const all=[...(state.cur.uploads||[]).map(u=>({...u,ym:state.cur.month})),...(state.pri.uploads||[]).map(u=>({...u,ym:state.pri.month}))].sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))).slice(0,30);
+ $('uploadLog').innerHTML=all.length?`<table class="mini"><tr><th>저장 시각</th><th>저장한 사람</th><th>파일</th><th>날짜</th><th>집계 금액</th><th>엑셀 합계 확인</th><th>보정/확인 필요</th></tr>${all.map(u=>{const d=u.fileTotal==null?'<span class="badge info">합계 행 없음</span>':Math.abs(u.parsedTotal-u.fileTotal)<1?'<span class="badge ok">일치</span>':`<span class="badge warn">${sfmt(u.parsedTotal-u.fileTotal)}</span>`;return `<tr><td>${esc(new Date(u.savedAt).toLocaleString('ko-KR'))}</td><td>${esc(u.savedBy)}</td><td>${esc(u.file)}</td><td>${rangeText(u.dates||[])}</td><td class="r">${fmt(u.amount||0)}</td><td>${d}</td><td>${u.fixed||0} / ${u.issues||0}</td></tr>`}).join('')}</table>`:'<div class="empty">이 달과 전년 같은 달에 저장된 업로드가 없습니다.</div>';
+}
+
+/* ===== PDF ===== */
+function buildReport(){
+ const [y,m]=parseYm(state.ym),W=state.week,base=model('total');const r0=base.rows[W-1];
+ const sumRows=['total','coup','own'].map(k=>{const r=model(k).rows[W-1],md=model(k);return `<tr><td><b>${METRICS[k]}</b></td><td>${fmt(r.c.sum)}</td><td>${fmt(r.p.sum)}</td><td>${sfmt(r.c.sum-r.p.sum)}</td><td>${fmt(r.cc)}</td><td>${fmt(r.pc)}</td><td>${sfmt(r.cc-r.pc)}</td><td><b>${pct(r.prog)}</b></td><td>${pct(r.pprog)}</td><td>${fmt(md.priTotal)}</td></tr>`}).join('');
+ const keep=state.metric;let tables='';
+ for(const k of ['total','coup','own']){tables+=`<h2>${METRICS[k]} · 주차별 비교</h2><table>${weekTableHTML(model(k),false).replace(/<td class="(pos|neg|muted)">/g,'<td>')}</table>`}
+ state.metric='total';const wc=weekChartSVG(model('total'),520,230),cc=cumChartSVG('total',520,230);state.metric=keep;
+ return `<div class="rep">
+  <h1>두란노몰 주간 매출 진행 현황 · ${y}년 ${m}월</h1>
+  <div class="rsub">기준: ${W}주차 ${period(y,m,r0.cw)} (전년 비교: ${period(y-1,m,r0.pw)}) · 작성 ${esc(auth.user)} · ${new Date().toLocaleString('ko-KR')}</div>
+  <h2>${W}주차 기준 요약 (단위: 원)</h2>
+  <table><thead><tr><th>구분</th><th>${W}주차 올해</th><th>${W}주차 전년</th><th>주간 차액</th><th>월 누적 올해</th><th>전년 같은 시점</th><th>누적 차액</th><th>진행률</th><th>전년 같은 시점 진행률</th><th>전년 ${m}월 전체</th></tr></thead><tbody>${sumRows}</tbody></table>
+  <div class="rnote">진행률 = 월 누적 매출 ÷ 전년 ${m}월 전체 매출. 주차는 월~일 기준이며, 올해와 전년의 영업일 수가 다를 수 있습니다. 올해 누적 영업 ${r0.cd}일, 전년 같은 시점 영업 ${r0.pd}일.</div>
+  <h2>전체 매출 추이</h2><div class="rcharts"><div><h3>주차별 매출 비교 (회색 ${y-1}년 · 파랑 ${y}년)</h3>${wc}</div><div><h3>월 누적 진행 곡선 (점선: 전년 월 전체)</h3>${cc}</div></div>
+  <div class="pb"></div>${tables}
+  <div class="pb"></div><h2>일별 상세 비교 (파란색 ${y}년 · 회색 ${y-1}년)</h2>${dailyCompareHTML()}
+ </div>`;
+}
+async function downloadPdf(){
+ const [y,m]=parseYm(state.ym);const host=$('pdfHost');host.innerHTML=buildReport();
+ const name=`두란노몰_주간매출진행_${y}-${pad(m)}_${state.week}주차.pdf`;
+ if(!window.html2pdf){toast('PDF 도구를 불러오지 못했습니다(인터넷 연결 확인). 인쇄 창에서 \'PDF로 저장\'을 선택해 주세요.',true);document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');host.innerHTML=''},200);return}
+ busy(true,'PDF 만드는 중...');
+ try{await window.html2pdf().set({margin:[8,8,8,8],filename:name,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy'],before:'.pb',avoid:['tr','.rcharts']}}).from(host.firstElementChild).save()}
+ catch(e){console.error(e);toast('PDF를 만들지 못했습니다: '+esc(e.message),true)}
+ finally{busy(false);host.innerHTML=''}
+}
+
+
+/* ===== 연결 진단 ===== */
+async function probe(label,path,opt={}){
+ const t0=performance.now();
+ try{const res=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Authorization':'Bearer '+auth.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  const ct=res.headers.get('content-type')||'',rid=res.headers.get('x-github-request-id')||'';const text=await res.text();let json=null;try{json=JSON.parse(text)}catch(e){}
+  return {label,status:res.status,ok:res.ok,rid,ct,ms:Math.round(performance.now()-t0),json,msg:json&&json.message?json.message:text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120)}}
+ catch(e){return {label,status:'연결 실패',ok:false,rid:'',ct:'',ms:Math.round(performance.now()-t0),json:null,msg:String(e.message||e)}}
+}
+async function runDiag(){
+ const out=[];const R=`/repos/${GH.owner}/${GH.repo}`;
+ const box=$('diagBody');box.innerHTML='<div class="empty">진단 중입니다... (10초 정도 걸립니다)</div>';$('diag').classList.add('show');
+ const a=await probe('① 저장소 접근',R);out.push(a);
+ const br=a.json&&a.json.default_branch||GH.branch;
+ if(a.json){a.note=`기본 브랜치: ${br} · 비공개: ${a.json.private?'예':'아니오'}`+(a.json.permissions?` · 쓰기 권한: ${a.json.permissions.push?'있음':'없음'}`:'')}
+ const b=await probe('② 브랜치 확인',`${R}/branches/${encodeURIComponent(br)}`);if(b.json&&b.json.name)b.note=`보호 브랜치: ${b.json.protected?'예':'아니오'}`;out.push(b);
+ const c=await probe('③ 기존 월간 리포트 데이터 읽기',`${R}/contents/data?ref=${encodeURIComponent(br)}`);if(Array.isArray(c.json))c.note=`data 폴더 항목 ${c.json.length}개`;out.push(c);
+ const content=b64enc(JSON.stringify({check:'연결 진단',by:auth.user,at:new Date().toISOString()},null,1));
+ const ex=await probe('(기존 확인 파일 조회)',`${R}/contents/${GH.dir}/_check.json?ref=${encodeURIComponent(br)}&t=${Date.now()}`);
+ const d=await probe('④ 쓰기 시험 (일반 방식)',`${R}/contents/${GH.dir}/_check.json`,{method:'PUT',body:JSON.stringify({message:`daily-sales connection check (${auth.user})`,content,branch:br,...(ex.ok&&ex.json&&ex.json.sha?{sha:ex.json.sha}:{})})});out.push(d);
+ if(!d.ok){
+  const e=await probe('⑤ 쓰기 시험 (짧은 영문 메시지)',`${R}/contents/${GH.dir}/_check2.json`,{method:'PUT',body:JSON.stringify({message:'check',content:b64enc('{}'),branch:br})});out.push(e);
+  try{GH.branch=br;await Store.gitWrite(`${GH.dir}/_check3.json`,'{"check":"git"}','daily-sales git data check');out.push({label:'⑥ 쓰기 시험 (예비 방식)',status:'성공',ok:true,rid:'-',ct:'',ms:0,msg:''})}
+  catch(err){out.push({label:'⑥ 쓰기 시험 (예비 방식)',status:'실패',ok:false,rid:'',ct:'',ms:0,msg:String(err.message||err)})}
+ }
+ const lines=[`[연결 진단] ${VERSION} · ${new Date().toLocaleString('ko-KR')} · 저장소 ${GH.owner}/${GH.repo}`,...out.map(r=>`${r.label}: ${r.status}${r.rid?' (깃허브 요청번호 있음)':r.status==='성공'?'':' (깃허브 요청번호 없음)'}${r.note?' · '+r.note:''}${r.ok?'':' · '+(r.msg||'').slice(0,120)}`)];
+ let verdict='';
+ const w=out.find(r=>r.label.startsWith('④'));
+ if(!a.ok)verdict=a.status===401?'보안 코드가 맞지 않거나 만료되었습니다.':a.status===404?'보안 코드에 이 저장소 권한이 없거나 저장소 이름이 다릅니다.':'저장소에 접속하지 못했습니다.';
+ else if(w&&w.ok)verdict='쓰기까지 정상입니다. 지금 다시 \'깃허브에 저장\'을 눌러 보세요.';
+ else if(w&&!w.rid&&!/json/.test(w.ct))verdict='쓰기 요청이 깃허브에 닿기 전에 막힌 것으로 보입니다. 회사 네트워크나 보안 프로그램이 깃허브로 올리는 것을 막고 있을 수 있습니다.';
+ else if(w&&(w.status===403||w.status===404))verdict='보안 코드에 쓰기 권한(Contents: Read and write)이 없습니다.';
+ else verdict='깃허브가 쓰기를 거부했습니다. 아래 결과를 그대로 보내 주세요.';
+ lines.push('판단: '+verdict);
+ box.innerHTML=`<div class="verdict">${esc(verdict)}</div><table class="mini">${out.map(r=>`<tr><td>${esc(r.label)}</td><td><span class="badge ${r.ok?'ok':'err'}">${esc(r.status)}</span></td><td class="raw">${esc([r.note,r.ok?'':r.msg,r.rid?'':'깃허브 요청번호 없음'].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table><textarea id="diagText" readonly>${esc(lines.join('\n'))}</textarea>`;
+}
+
+/* ===== 불러오기 · 인증 ===== */
+async function loadMonth(){
+ const [y,m]=parseYm(state.ym);busy(true,'데이터 불러오는 중...');
+ try{const [a,b]=await Promise.all([Store.load(state.ym),Store.load(ymOf(y-1,m))]);state.cur=a.data;state.pri=b.data;state.week=null;render()}
+ catch(e){console.error(e);if(e instanceof AuthError)return showAuth(e.message);toast('데이터를 불러오지 못했습니다: '+esc(e.message),true,0);state.cur=emptyMonth(state.ym);state.pri=emptyMonth(ymOf(y-1,m));render()}
+ finally{busy(false)}
+}
+function showAuth(msg=''){
+ $('auth').classList.add('show');$('authErr').textContent=msg;$('authName').value=auth.user||'';
+ if(MODE==='test'){$('authDesc').innerHTML='<b>테스트 모드</b>에서는 보안 코드 확인을 하지 않습니다. 이름만 넣고(코드는 아무거나 또는 빈칸) 확인을 누르세요. 실제 깃허브 버전에서는 처음 한 번만 코드를 입력합니다.';$('authCode').placeholder='테스트 모드: 비워도 됩니다'}
+ setTimeout(()=>($('authName').value?$('authCode'):$('authName')).focus(),50);
+}
+async function submitAuth(e){
+ e.preventDefault();const name=$('authName').value.trim(),code=$('authCode').value.trim();
+ if(!name){$('authErr').textContent='이름을 입력해 주세요.';return}
+ if(MODE!=='test'){
+  if(!code){$('authErr').textContent='보안 코드를 입력해 주세요.';return}
+  $('authBtn').disabled=true;$('authErr').textContent='확인 중...';
+  try{auth.token=code;const res=await gh(`/repos/${GH.owner}/${GH.repo}`);
+   if(res.status===404){$('authErr').textContent='데이터 저장소를 찾을 수 없거나 이 코드에 권한이 없습니다.';auth.token='';return}
+   if(!res.ok){$('authErr').textContent=`확인 실패 (${res.status}). 잠시 후 다시 시도해 주세요.`;auth.token='';return}
+   try{const j=await res.json();if(j.default_branch){GH.branch=j.default_branch;branchChecked=true}}catch(_){}
+  }catch(err){auth.token='';$('authErr').textContent=err instanceof AuthError?'보안 코드가 맞지 않습니다.':'인터넷 연결을 확인해 주세요.';return}
+  finally{$('authBtn').disabled=false}
+  localStorage.setItem(LS_TOKEN,code);
+ }else{auth.token='test';localStorage.setItem(LS_TOKEN,'test')}
+ auth.user=name;localStorage.setItem(LS_USER,name);$('authCode').value='';
+ $('auth').classList.remove('show');updateTop();loadMonth();
+}
+function updateTop(){
+ $('modePill').textContent=MODE==='test'?'테스트 모드 · 브라우저 저장':`깃허브 저장 · ${GH.repo}`;$('modePill').classList.toggle('test',MODE==='test');
+ $('userPill').style.display=auth.user?'':'none';$('userPill').textContent=auth.user?auth.user+' 님':'';
+ $('testBanner').style.display=MODE==='test'?'block':'none';$('verLabel').textContent=VERSION;$('verTop').textContent=VERSION.replace('주간 진행 현황 ','');
+}
+
+/* ===== 이벤트 ===== */
+function initMonthSelect(){const ys=$('ySel');for(let y=2024;y<=now.getFullYear()+1;y++)ys.add(new Option(y+'년',y));for(let m=1;m<=12;m++)$('mSel').add(new Option(m+'월',m));syncMonthUI()}
+function setMonth(y,m){state.ym=ymOf(y,m);state.week=null;syncMonthUI();loadMonth()}
+initMonthSelect();updateTop();
+$('ySel').onchange=$('mSel').onchange=()=>setMonth(+$('ySel').value,+$('mSel').value);
+$('prevM').onclick=()=>{const [y,m]=parseYm(state.ym);m===1?setMonth(y-1,12):setMonth(y,m-1)};
+$('nextM').onclick=()=>{const [y,m]=parseYm(state.ym);m===12?setMonth(y+1,1):setMonth(y,m+1)};
+$('chooseBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
+const dz=$('dropZone');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
+$('weekChips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){state.week=+b.dataset.w;render()}};
+$('weekTable').onclick=e=>{const tr=e.target.closest('tr[data-w]');if(tr){state.week=+tr.dataset.w;render();window.scrollTo({top:$('kpis').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}};
+$('metricTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){state.metric=b.dataset.m;render()}};
+$('pdfBtn').onclick=downloadPdf;
+$('reloadBtn').onclick=()=>loadMonth();
+$('diagBtn').onclick=()=>{if(MODE==='test'){toast('테스트 모드에서는 깃허브 진단을 하지 않습니다.');return}runDiag()};
+$('diagClose').onclick=()=>$('diag').classList.remove('show');
+$('diagCopy').onclick=async()=>{const t=$('diagText');if(!t)return;try{await navigator.clipboard.writeText(t.value);toast('진단 결과를 복사했습니다. 대화창에 붙여 넣어 주세요.')}catch(e){t.select();document.execCommand('copy')}};
+$('logoutBtn').onclick=()=>{if(!confirm('이 브라우저에 저장된 보안 코드를 지우고 로그아웃할까요?'))return;localStorage.removeItem(LS_TOKEN);auth.token='';showAuth()};
+$('authForm').onsubmit=submitAuth;
+if(MODE==='test')$('clearTest').onclick=()=>{if(!confirm('이 브라우저에 저장된 테스트 데이터를 모두 지울까요?'))return;Object.keys(localStorage).filter(k=>k.startsWith(LS_TEST)).forEach(k=>localStorage.removeItem(k));loadMonth();toast('테스트 데이터를 지웠습니다.')};
+render();
+if(!auth.token||!auth.user)showAuth();else loadMonth();
+</script>
+</body>
+</html>
