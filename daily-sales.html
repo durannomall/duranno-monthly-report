@@ -639,7 +639,7 @@ async function saveMonthlyGoal(remove){
  if(remove){
   if(!confirm(ym+'에 등록된 당월 목표를 삭제하시겠습니까?'))return;
  }else{
-  const digits=raw.replace(/[,\\s₩원]/g,'');
+  const digits=raw.replace(/[,\s₩원]/g,'');
   if(!/^[0-9]+$/.test(digits)){toast('당월 목표는 양의 정수 금액(원)으로 입력해 주세요.',true);return}
   amount=Number(digits);
   if(!Number.isSafeInteger(amount)||amount<=0){toast('당월 목표를 1원 이상의 정수로 입력해 주세요.',true);return}
