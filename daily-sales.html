@@ -207,6 +207,30 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
 @media print{body.printing>*:not(#pdfHost){display:none!important}body.printing #pdfHost{position:static;z-index:auto}}
 @media(max-width:1100px){.charts{grid-template-columns:1fr}.daily{grid-template-columns:1fr}}
 @media(max-width:900px){.kpis{grid-template-columns:1fr}.rulepanel{grid-template-columns:1fr}.app{padding:0 14px 40px}.topbar .inner{padding:14px}.upload{flex-wrap:wrap}}
+
+/* 당월 매출 목표: 기존 매출표와 집계 로직은 그대로 유지 */
+.goal-card{margin-top:14px;padding:20px 22px}
+.goal-head{display:flex;align-items:end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.goal-head h3{margin:0;font-size:16px;letter-spacing:-.3px}
+.goal-help{margin:7px 0 0;color:#64768b;font-size:13px;line-height:1.6}
+.goal-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.goal-controls label{font-size:13px;font-weight:750;color:#526780}
+.goal-controls input{width:205px;padding:10px 12px;border:1px solid #cdd8e6;border-radius:9px;font-size:14px;font-weight:750;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.goal-controls input:focus{outline:2px solid #91b9e9}
+.goal-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.goal-tile{border:1px solid #e2eaf2;background:#f8fafc;border-radius:11px;padding:15px 17px}
+.goal-tile h4{font-size:14px;margin:0 0 10px;color:#294b71}
+.goal-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;color:#617187;font-size:13px}
+.goal-line b{font-weight:800;color:#203a58;font-variant-numeric:tabular-nums;text-align:right}
+.goal-line.rate{border-top:1px solid #e2e9f2;padding-top:9px}
+.goal-line.rate b{font-size:24px;color:#1b62b2;letter-spacing:-.6px}
+.goal-tile.lastyear .goal-line.rate b{color:#07857a}
+.goal-track{height:9px;border-radius:10px;overflow:hidden;background:#e5ebf2;margin-top:12px}
+.goal-track>div{height:100%;width:0;border-radius:10px;background:#3f7edb;transition:width .2s}
+.goal-tile.lastyear .goal-track>div{background:#098d81}
+.goal-foot{margin:10px 0 0;color:#7a8ba0;font-size:12px;line-height:1.5}
+@media(max-width:800px){.goal-cols{grid-template-columns:1fr}.goal-controls{width:100%}.goal-controls input{min-width:125px;flex:1}.goal-card{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -243,6 +267,38 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
    <p>올해 주간 파일과 전년 월간 파일을 구분 없이 올리면 됩니다. 발송일(B열)을 보고 연도·월에 자동으로 나눠 저장합니다.<br>여러 파일을 한 번에 선택하거나 이 칸에 끌어다 놓을 수 있습니다. 같은 날짜를 다시 올리면 새 파일 값으로 바뀝니다.</p>
   </div>
   <div><input id="fileInput" type="file" accept=".xlsx" multiple hidden><button class="btn dark" id="chooseBtn" type="button">파일 선택</button></div>
+ </section>
+
+ <section class="card goal-card" id="goalCard">
+  <div class="goal-head">
+   <div>
+    <h3>당월 매출 목표 등록</h3>
+    <p class="goal-help"><b id="goalMonthLabel"></b> 전체 매출 목표를 등록하면 당월 누적 실적과 달성률을 자동 계산합니다. 목표는 해당 연도·월의 GitHub 데이터에 저장됩니다.</p>
+   </div>
+   <div class="goal-controls">
+    <label for="goalInput">당월 목표(원)</label>
+    <input id="goalInput" type="text" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="예: 200,000,000">
+    <button id="goalSaveBtn" class="btn dark" type="button">목표 저장·변경</button>
+    <button id="goalRemoveBtn" class="btn outline" type="button" hidden>목표 삭제</button>
+   </div>
+  </div>
+  <div class="goal-cols">
+   <div class="goal-tile">
+    <h4>당월 목표 대비 누적 실적</h4>
+    <div class="goal-line"><span>등록 목표</span><b id="goalSavedAmount">미등록</b></div>
+    <div class="goal-line"><span>당월 누적 실적</span><b id="goalCurrentSales">—</b></div>
+    <div class="goal-line rate"><span>목표 달성률</span><b id="goalTargetRate">—</b></div>
+    <div class="goal-track" aria-hidden="true"><div id="goalTargetFill"></div></div>
+   </div>
+   <div class="goal-tile lastyear">
+    <h4>전년 동월 실적 대비 누적 실적</h4>
+    <div class="goal-line"><span><span id="goalPriorMonthLabel">전년 동월</span> 전체 매출</span><b id="goalPriorSales">—</b></div>
+    <div class="goal-line"><span>당월 누적 실적</span><b id="goalCurrentSalesPrev">—</b></div>
+    <div class="goal-line rate"><span>전년 동월 대비 달성률</span><b id="goalPriorRate">—</b></div>
+    <div class="goal-track" aria-hidden="true"><div id="goalPriorFill"></div></div>
+   </div>
+  </div>
+  <p class="goal-foot">달성률 = 당월 누적 전체 매출 ÷ 등록 목표 또는 전년 동월 전체 매출 × 100. 해당 월의 매출 자료가 없거나 비교 기준이 0원이면 ‘—’로 표시합니다.</p>
  </section>
  <div class="notices">🔒 엑셀은 이 브라우저 안에서만 읽습니다. 저장되는 것은 <b>날짜별 합계(전체·쿠팡·자사몰·행 수)</b>뿐이며, 회원명 등 고객 정보는 저장하지 않습니다.</div>
  <div id="toast" class="toast" role="status"></div>
@@ -545,10 +601,69 @@ function lastWeekWithData(){const [y,m]=parseYm(state.ym);const ws=weeksOf(y,m);
 
 /* ===== 화면 ===== */
 function syncMonthUI(){const [y,m]=parseYm(state.ym);const ys=$('ySel');if(![...ys.options].some(o=>+o.value===y)){const o=new Option(y+'년',y);ys.add(o)}ys.value=y;$('mSel').value=m}
+
+/* 당월 목표는 기존 월별 JSON의 monthlyTarget 필드에만 저장합니다. */
+function goalRatio(current,base){
+ return Number.isFinite(current)&&Number.isFinite(base)&&base>0?current/base:null;
+}
+function renderGoalPanel(monthly){
+ const year=monthly.y,month=monthly.m,input=$('goalInput');
+ const raw=Number(state.cur.monthlyTarget);
+ const target=Number.isSafeInteger(raw)&&raw>0?raw:null;
+ const current=monthly.curDays>0?monthly.curTotal:null;
+ const prior=monthly.priDays>0?monthly.priTotal:null;
+ const againstTarget=current!==null&&target!==null?goalRatio(current,target):null;
+ const againstPrior=current!==null&&prior!==null?goalRatio(current,prior):null;
+ const amountText=value=>value===null?'—':fmt(value)+'원';
+ const ratioText=value=>value===null?'—':(value*100).toFixed(1)+'%';
+ const barWidth=value=>Math.min(100,Math.max(0,value===null?0:value*100))+'%';
+ $('goalMonthLabel').textContent=year+'년 '+month+'월';
+ $('goalPriorMonthLabel').textContent=(year-1)+'년 '+month+'월';
+ $('goalSavedAmount').textContent=target===null?'미등록':amountText(target);
+ $('goalCurrentSales').textContent=amountText(current);
+ $('goalCurrentSalesPrev').textContent=amountText(current);
+ $('goalPriorSales').textContent=amountText(prior);
+ $('goalTargetRate').textContent=ratioText(againstTarget);
+ $('goalPriorRate').textContent=ratioText(againstPrior);
+ $('goalTargetFill').style.width=barWidth(againstTarget);
+ $('goalPriorFill').style.width=barWidth(againstPrior);
+ $('goalRemoveBtn').hidden=target===null;
+ if(input.dataset.month!==state.ym||document.activeElement!==input){
+  input.value=target===null?'':fmt(target);
+  input.dataset.month=state.ym;
+ }
+}
+async function saveMonthlyGoal(remove){
+ const ym=state.ym,raw=$('goalInput').value.trim();
+ let amount=null;
+ if(remove){
+  if(!confirm(ym+'에 등록된 당월 목표를 삭제하시겠습니까?'))return;
+ }else{
+  const digits=raw.replace(/[,\s₩원]/g,'');
+  if(!/^[0-9]+$/.test(digits)){toast('당월 목표는 양의 정수 금액(원)으로 입력해 주세요.',true);return}
+  amount=Number(digits);
+  if(!Number.isSafeInteger(amount)||amount<=0){toast('당월 목표를 1원 이상의 정수로 입력해 주세요.',true);return}
+ }
+ const button=$(remove?'goalRemoveBtn':'goalSaveBtn');
+ button.disabled=true;busy(true,'당월 목표 저장 중...');
+ try{
+  const saved=await Store.update(ym,data=>{
+   if(remove)delete data.monthlyTarget;
+   else data.monthlyTarget=amount;
+  },'당월 매출 목표 '+ym+(remove?' 삭제':' '+fmt(amount)+'원 등록')+' ('+auth.user+')');
+  if(state.ym===ym){state.cur=saved;render()}
+  toast(ym+' 당월 목표를 '+(remove?'삭제':'저장')+'했습니다.');
+ }catch(err){
+  console.error(err);
+  if(err instanceof AuthError)showAuth(err.message);
+  else toast('당월 목표 저장 실패: '+esc(err.message),true,0);
+ }finally{busy(false);button.disabled=false}
+}
+
 function render(){
  const [y,m]=parseYm(state.ym);const auto=lastWeekWithData();
  if(state.week==null)state.week=auto||1;
- const base=model('total');if(state.week>base.rows.length)state.week=base.rows.length;
+ const base=model('total');renderGoalPanel(base);if(state.week>base.rows.length)state.week=base.rows.length;
  const W=state.week;
  $('pageTitle').textContent=`${y}년 ${m}월 주간 매출 진행 현황`;
  document.querySelectorAll('.lgCur').forEach(e=>e.textContent=`${y}년 ${m}월`);document.querySelectorAll('.lgPrev').forEach(e=>e.textContent=`${y-1}년 ${m}월`);
@@ -753,6 +868,9 @@ $('ySel').onchange=$('mSel').onchange=()=>setMonth(+$('ySel').value,+$('mSel').v
 $('prevM').onclick=()=>{const [y,m]=parseYm(state.ym);m===1?setMonth(y-1,12):setMonth(y,m-1)};
 $('nextM').onclick=()=>{const [y,m]=parseYm(state.ym);m===12?setMonth(y+1,1):setMonth(y,m+1)};
 $('chooseBtn').onclick=()=>$('fileInput').click();
+$('goalSaveBtn').onclick=()=>saveMonthlyGoal(false);
+$('goalRemoveBtn').onclick=()=>saveMonthlyGoal(true);
+$('goalInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveMonthlyGoal(false)}};
 $('fileInput').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
 const dz=$('dropZone');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
 $('weekChips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){state.week=+b.dataset.w;render()}};
