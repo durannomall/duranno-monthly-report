@@ -69,6 +69,11 @@ details.sub summary{cursor:pointer;color:#33608e;font-weight:700}
 .checkfoot .note{font-size:12px;color:var(--sub);margin-right:auto}
 .sectitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 13px;flex-wrap:wrap}
 .sectitle h2{font-size:19px;letter-spacing:-.5px;margin:0}
+.sectitle-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.section-toggle{border:1px solid #cfd9e7;border-radius:8px;background:#fff;color:#4f6f95;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.section-toggle:hover{background:#eff5fc}
+.section-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#kpis[hidden],#weekTableBox[hidden]{display:none!important}
 .caption{font-size:13.5px;color:var(--sub)}
 .weekchips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{border:1px solid #cfd9e7;padding:8px 12px;border-radius:9px;background:#fff;font-size:14px;color:#344862;font-weight:700}
@@ -314,8 +319,14 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
  <div id="toast" class="toast" role="status"></div>
  <section class="card check" id="checkPanel" style="display:none"></section>
 
- <div class="sectitle"><h2 id="kpiTitle">매출 진행 요약</h2><div class="weekchips" id="weekChips"></div></div>
- <section class="kpis" id="kpis"></section>
+ <div class="sectitle">
+  <h2 id="kpiTitle">매출 진행 요약</h2>
+  <div class="sectitle-actions">
+   <button class="section-toggle" id="kpiToggle" type="button" aria-controls="kpis" aria-expanded="false">펼치기 ▾</button>
+   <div class="weekchips" id="weekChips"></div>
+  </div>
+ </div>
+ <section class="kpis" id="kpis" hidden></section>
 
  <div class="sectitle"><h2>주간 매출 · 누적 진행</h2><div class="tabs" id="metricTabs"><button data-m="total" class="active" type="button">전체 매출</button><button data-m="coup" type="button">쿠팡(로켓배송)</button><button data-m="own" type="button">자사몰</button></div></div>
  <section class="charts">
@@ -323,10 +334,10 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
   <div class="card chartcard"><h3>월 누적 진행 곡선</h3><p>1일부터 날짜별로 쌓은 누적 매출입니다. 점선은 전년 월 전체 매출입니다.</p><div class="legend"><span><i style="background:var(--prev)"></i><span class="lgPrev"></span></span><span><i style="background:var(--cur)"></i><span class="lgCur"></span></span></div><div id="cumChart"></div></div>
  </section>
 
- <div class="sectitle"><h2>주차별 비교표</h2><span class="caption" id="tableCap"></span></div>
- <section class="card tablecard"><div class="table-scroll"><table class="main" id="weekTable"></table></div><div class="tablefoot">※ 진행률 = 누적 매출 ÷ 전년 같은 달 전체 매출. 올해 진행률과 전년 같은 시점 진행률을 나란히 보면 얼마나 앞서거나 뒤처졌는지 알 수 있습니다. 행을 누르면 위 요약이 그 주차 기준으로 바뀝니다. 영업일은 매출 자료가 있는 날 수입니다.</div></section>
+ <div class="sectitle"><h2>주차별 비교표</h2><div class="sectitle-actions"><span class="caption" id="tableCap"></span><button class="section-toggle" id="weekTableToggle" type="button" aria-controls="weekTableBox" aria-expanded="false">펼치기 ▾</button></div></div>
+ <section class="card tablecard" id="weekTableBox" hidden><div class="table-scroll"><table class="main" id="weekTable"></table></div><div class="tablefoot">※ 진행률 = 누적 매출 ÷ 전년 같은 달 전체 매출. 올해 진행률과 전년 같은 시점 진행률을 나란히 보면 얼마나 앞서거나 뒤처졌는지 알 수 있습니다. 행을 누르면 위 요약이 그 주차 기준으로 바뀝니다. 영업일은 매출 자료가 있는 날 수입니다.</div></section>
 
- <details class="card collapse" id="dailyBox"><summary>일별 상세</summary><div class="daily" id="dailyTables"></div></details>
+ <details class="card collapse" id="dailyBox" open><summary>일별 상세</summary><div class="daily" id="dailyTables"></div></details>
  <details class="card collapse"><summary>업로드 기록</summary><div class="loglist" id="uploadLog"></div></details>
 
  <div class="sectitle"><h2>집계 기준</h2></div>
@@ -881,6 +892,17 @@ function updateTop(){
  $('testBanner').style.display=MODE==='test'?'block':'none';$('verLabel').textContent=VERSION;$('verTop').textContent=VERSION.replace('주간 진행 현황 ','');
 }
 
+/* ===== 섹션 접기/펼치기 (초기 상태: 요약·비교표 닫힘, 일별 상세 열림) ===== */
+function setSectionExpanded(buttonId,panelId,expanded){
+ const btn=$(buttonId),panel=$(panelId);
+ panel.hidden=!expanded;
+ btn.setAttribute('aria-expanded',String(expanded));
+ btn.textContent=expanded?'접기 ▴':'펼치기 ▾';
+}
+function toggleSection(buttonId,panelId){
+ setSectionExpanded(buttonId,panelId,$(panelId).hidden);
+}
+
 /* ===== 이벤트 ===== */
 function initMonthSelect(){const ys=$('ySel');for(let y=2024;y<=now.getFullYear()+1;y++)ys.add(new Option(y+'년',y));for(let m=1;m<=12;m++)$('mSel').add(new Option(m+'월',m));syncMonthUI()}
 function setMonth(y,m){state.ym=ymOf(y,m);state.week=null;syncMonthUI();loadMonth()}
@@ -894,8 +916,10 @@ $('goalRemoveBtn').onclick=()=>saveMonthlyGoal(true);
 $('goalInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveMonthlyGoal(false)}};
 $('fileInput').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
 const dz=$('dropZone');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
+$('kpiToggle').onclick=()=>toggleSection('kpiToggle','kpis');
+$('weekTableToggle').onclick=()=>toggleSection('weekTableToggle','weekTableBox');
 $('weekChips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){state.week=+b.dataset.w;render()}};
-$('weekTable').onclick=e=>{const tr=e.target.closest('tr[data-w]');if(tr){state.week=+tr.dataset.w;render();window.scrollTo({top:$('kpis').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}};
+$('weekTable').onclick=e=>{const tr=e.target.closest('tr[data-w]');if(tr){state.week=+tr.dataset.w;render();setSectionExpanded('kpiToggle','kpis',true);window.scrollTo({top:$('kpis').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}};
 $('metricTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){state.metric=b.dataset.m;render()}};
 $('pdfBtn').onclick=downloadPdf;
 $('reloadBtn').onclick=()=>loadMonth();
