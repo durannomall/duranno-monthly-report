@@ -302,13 +302,13 @@ table.dcmp td.na{color:#c0cad6!important;font-weight:400}
    </div>
    <div class="goal-tile priorweek">
     <h4>전년 누적 대비 실적</h4>
-    <div class="goal-line"><span>등록 당월 목표</span><b id="goalPriorWeekTarget">미등록</b></div>
+    <div class="goal-line"><span id="goalCurrentWeekLabel">당월 동일 주차까지 누적</span><b id="goalCurrentWeekSales">—</b></div>
     <div class="goal-line"><span id="goalPriorWeekLabel">전년 동일 주차까지 누적</span><b id="goalPriorWeekSales">—</b></div>
-    <div class="goal-line rate"><span>목표 대비 달성률</span><b id="goalPriorWeekRate">—</b></div>
+    <div class="goal-line rate"><span>전년 누적 대비 달성률</span><b id="goalPriorWeekRate">—</b></div>
     <div class="goal-track" aria-hidden="true"><div id="goalPriorWeekFill"></div></div>
    </div>
   </div>
-  <p class="goal-foot">달성률 = 당월 누적 전체 매출 ÷ 등록 목표 또는 전년 동월 전체 매출 × 100. 전년 동일 주차 누적은 현재 선택한 주차까지의 전년도 누적 실적입니다. 해당 월의 매출 자료가 없거나 비교 기준이 0원이면 ‘—’로 표시합니다.</p>
+  <p class="goal-foot">달성률 = 당월 누적 전체 매출 ÷ 등록 목표 또는 전년 동월 전체 매출 × 100. 전년 누적 대비 달성률은 선택한 동일 주차까지의 당월 누적 매출 ÷ 전년 누적 매출 × 100으로 계산합니다. 비교할 매출 자료가 없거나 기준 금액이 0원이면 ‘—’로 표시합니다.</p>
  </section>
  <div class="notices">🔒 엑셀은 이 브라우저 안에서만 읽습니다. 저장되는 것은 <b>날짜별 합계(전체·쿠팡·자사몰·행 수)</b>뿐이며, 회원명 등 고객 정보는 저장하지 않습니다.</div>
  <div id="toast" class="toast" role="status"></div>
@@ -625,7 +625,8 @@ function renderGoalPanel(monthly){
  const week=Math.max(1,Math.min(monthly.rows.length,state.week||1));
  const priorWeekRow=monthly.rows[week-1];
  const priorWeek=priorWeekRow&&priorWeekRow.pd>0?priorWeekRow.pc:null;
- const priorWeekRate=priorWeek!==null&&target!==null?goalRatio(priorWeek,target):null;
+ const currentWeek=priorWeekRow&&priorWeekRow.cd>0?priorWeekRow.cc:null;
+ const priorWeekRate=currentWeek!==null&&priorWeek!==null?goalRatio(currentWeek,priorWeek):null;
  const againstTarget=current!==null&&target!==null?goalRatio(current,target):null;
  const againstPrior=current!==null&&prior!==null?goalRatio(current,prior):null;
  const amountText=value=>value===null?'—':fmt(value)+'원';
@@ -634,8 +635,9 @@ function renderGoalPanel(monthly){
  $('goalMonthLabel').textContent=year+'년 '+month+'월';
  $('goalPriorMonthLabel').textContent=(year-1)+'년 '+month+'월';
  $('goalPriorWeekLabel').textContent=(year-1)+'년 '+month+'월 '+week+'주차까지 누적';
+ $('goalCurrentWeekLabel').textContent=year+'년 '+month+'월 '+week+'주차까지 누적';
  $('goalSavedAmount').textContent=target===null?'미등록':amountText(target);
- $('goalPriorWeekTarget').textContent=target===null?'미등록':amountText(target);
+ $('goalCurrentWeekSales').textContent=amountText(currentWeek);
  $('goalPriorWeekSales').textContent=amountText(priorWeek);
  $('goalPriorWeekRate').textContent=ratioText(priorWeekRate);
  $('goalPriorWeekFill').style.width=barWidth(priorWeekRate);
